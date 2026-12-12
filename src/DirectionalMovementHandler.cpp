@@ -1,11 +1,11 @@
 #include "DirectionalMovementHandler.h"
-#include "Settings.h"
 #include "Events.h"
-#include "Offsets.h"
 #include "Hooks.h"
+#include "Offsets.h"
+#include "Settings.h"
 
-#include <Psapi.h>
 #include <DbgHelp.h>
+#include <Psapi.h>
 #pragma comment(lib, "dbghelp.lib")
 
 constexpr auto werewolfFormID = 0xCDD84;
@@ -50,7 +50,7 @@ namespace
 
 		RE::NiPoint2 targetScreenPosition;
 		float targetDepth;
-		bool projectedToScreen = RE::NiCamera::WorldPtToScreenPt3((float(*)[4])g_worldToCamMatrix, *g_viewPort, a_targetPos, targetScreenPosition.x, targetScreenPosition.y, targetDepth, 1e-5f);
+		bool projectedToScreen = RE::NiCamera::WorldPtToScreenPt3((float (*)[4])g_worldToCamMatrix, *g_viewPort, a_targetPos, targetScreenPosition.x, targetScreenPosition.y, targetDepth, 1e-5f);
 		if (!projectedToScreen || targetDepth < 0.f) {
 			return speeds;
 		}
@@ -92,7 +92,7 @@ void DirectionalMovementHandler::Register()
 		RE::BSAnimationGraphManagerPtr graphManager;
 		playerCharacter->GetAnimationGraphManager(graphManager);
 		bool bSinked = false;
-		if (graphManager) {			
+		if (graphManager) {
 			for (auto& animationGraph : graphManager->graphs) {
 				if (bSinked) {
 					break;
@@ -106,10 +106,10 @@ void DirectionalMovementHandler::Register()
 				}
 			}
 		}
-		
+
 		if (!bSinked) {
 			logger::info("Failed to register {}"sv, typeid(RE::BSAnimationGraphEvent).name());
-		}		
+		}
 	}
 }
 
@@ -243,7 +243,7 @@ void DirectionalMovementHandler::Update()
 			}
 		} else if (Settings::fMeleeMagnetismAngle > 0.f) {
 			SetDesiredAngleToMagnetismTarget();
-		}		
+		}
 
 		if (Settings::uDialogueMode == DialogueMode::kFaceSpeaker) {
 			auto newDialogueSpeaker = RE::MenuTopicManager::GetSingleton()->speaker;
@@ -251,7 +251,7 @@ void DirectionalMovementHandler::Update()
 			if (newDialogueSpeaker != _dialogueSpeaker) {
 				_dialogueSpeaker = newDialogueSpeaker;
 			}
-			
+
 			if (_dialogueSpeaker) {
 				auto dialogueSpeaker = _dialogueSpeaker.get();
 				if (dialogueSpeaker) {
@@ -282,18 +282,15 @@ void DirectionalMovementHandler::Update()
 		UpdateRotation();
 	} else {
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
-		if (playerCharacter && playerCharacter->IsOnMount())
-		{
+		if (playerCharacter && playerCharacter->IsOnMount()) {
 			LookAtTarget(_target);
-		}
-		else
-		{
+		} else {
 			UpdateRotationLockedCam();
 		}
 
 		if (Settings::bHeadtracking && !GetForceDisableHeadtracking()) {
 			auto playerCamera = RE::PlayerCamera::GetSingleton();
-			if (playerCharacter && playerCamera && playerCamera->currentState && (playerCamera->currentState->id != RE::CameraState::kThirdPerson || IFPV_IsFirstPerson() || ImprovedCamera_IsFirstPerson())){
+			if (playerCharacter && playerCamera && playerCamera->currentState && (playerCamera->currentState->id != RE::CameraState::kThirdPerson || IFPV_IsFirstPerson() || ImprovedCamera_IsFirstPerson())) {
 				// disable headtracking while not in third person
 				playerCharacter->AsActorState()->actorState2.headTracking = false;
 				if (!IsBehaviorPatchInstalled(playerCharacter) && !RE::UI::GetSingleton()->IsMenuOpen(RE::RaceSexMenu::MENU_NAME)) {
@@ -388,7 +385,7 @@ void DirectionalMovementHandler::UpdateDirectionalMovement()
 
 	RE::TESCameraState* currentCameraState = RE::PlayerCamera::GetSingleton()->currentState.get();
 	if (bFreeCamera && !GetForceDisableDirectionalMovement() && currentCameraState && !bIsAIDriven &&
-		(!_bShouldFaceCrosshair || _bCurrentlyTurningToCrosshair)  &&
+		(!_bShouldFaceCrosshair || _bCurrentlyTurningToCrosshair) &&
 		((currentCameraState->id == RE::CameraStates::kThirdPerson && !IFPV_IsFirstPerson() && !ImprovedCamera_IsFirstPerson()) ||
 			(currentCameraState->id == RE::CameraStates::kTween && _cameraStateBeforeTween != RE::CameraStates::kFirstPerson) ||
 			currentCameraState->id == RE::CameraState::kBleedout) &&
@@ -471,8 +468,7 @@ void DirectionalMovementHandler::UpdateFacingState()
 		return;
 	}
 
-	if (Settings::bFaceCrosshairWhileShouting)
-	{
+	if (Settings::bFaceCrosshairWhileShouting) {
 		if (auto currentProcess = playerCharacter->GetActorRuntimeData().currentProcess) {
 			if (currentProcess && currentProcess->high && currentProcess->high->currentShout) {
 				_bShouldFaceCrosshair = true;
@@ -484,7 +480,7 @@ void DirectionalMovementHandler::UpdateFacingState()
 	}
 
 	if (Settings::bFaceCrosshairWhileBlocking && !HasTargetLocked() &&
-		(playerCharacter->IsBlocking() || playerAttackState == RE::ATTACK_STATE_ENUM::kBash) ) {
+		(playerCharacter->IsBlocking() || playerAttackState == RE::ATTACK_STATE_ENUM::kBash)) {
 		_bShouldFaceCrosshair = true;
 		_faceCrosshairTimer = _faceCrosshairDuration;
 		_bShouldFaceTarget = true;
@@ -596,18 +592,15 @@ void DirectionalMovementHandler::UpdateFacingState()
 
 void DirectionalMovementHandler::UpdateFacingCrosshair()
 {
-	if (_bShouldFaceCrosshair && !_bYawControlledByPlugin)
-	{
+	if (_bShouldFaceCrosshair && !_bYawControlledByPlugin) {
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 		auto playerCamera = RE::PlayerCamera::GetSingleton();
-		if (playerCharacter && playerCamera && playerCamera->currentState && playerCamera->currentState->id == RE::CameraStates::kThirdPerson)
-		{
+		if (playerCharacter && playerCamera && playerCamera->currentState && playerCamera->currentState->id == RE::CameraStates::kThirdPerson) {
 			auto thirdPersonState = static_cast<RE::ThirdPersonState*>(playerCamera->currentState.get());
 			if (playerCharacter->AsActorState()->IsSprinting() && (!Settings::bFaceCrosshairDuringAutoMove || !RE::PlayerControls::GetSingleton()->data.autoMove)) {
 				_bCurrentlyTurningToCrosshair = true;
 				return;
-			}
-			else if (!_bIsAiming || fabs(thirdPersonState->freeRotation.x) > FLT_EPSILON) {
+			} else if (!_bIsAiming || fabs(thirdPersonState->freeRotation.x) > FLT_EPSILON) {
 				_bCurrentlyTurningToCrosshair = true;
 
 				float currentCharacterRot = playerCharacter->data.angle.z;
@@ -675,9 +668,8 @@ void DirectionalMovementHandler::UpdateMountedArchery()
 				if (result == SmoothCamAPI::APIResult::OK || result == SmoothCamAPI::APIResult::AlreadyGiven) {
 					_mountedArcheryRequestedSmoothCamCrosshair = true;
 				}
-			}			
-		}
-		else {
+			}
+		} else {
 			if (_mountedArcheryRequestedSmoothCamCrosshair) {
 				_mountedArcheryRequestedSmoothCamCrosshair = false;
 				if (!_targetLockRequestedSmoothCamCrosshair) {
@@ -790,7 +782,7 @@ void DirectionalMovementHandler::UpdateLeaning(RE::Actor* a_actor, [[maybe_unuse
 
 		// calculate acceleration
 		RE::NiPoint3 worldAcceleration = RE::NiPoint3::Zero();
-		
+
 		if (playerDeltaTime > 0.f) {
 			worldAcceleration = (worldVelocity - previousVelocity) / playerDeltaTime;
 		}
@@ -803,14 +795,14 @@ void DirectionalMovementHandler::UpdateLeaning(RE::Actor* a_actor, [[maybe_unuse
 		desiredPitch = acceleration.y;
 		desiredRoll = acceleration.x;
 
-//#ifndef NDEBUG
-//		if (g_trueHUD) {
-//			RE::NiPoint3 rootPos = a_actor->GetPosition();
-//			RE::NiPoint3 pos = rootPos + RE::NiPoint3{ 0.f, 0.f, 50.f };
-//			g_trueHUD->DrawArrow(rootPos, rootPos + worldVelocity);
-//			g_trueHUD->DrawArrow(pos, pos + worldAcceleration, 10.f, 0.f, 0xFFFF00FF);
-//		}
-//#endif
+		//#ifndef NDEBUG
+		//		if (g_trueHUD) {
+		//			RE::NiPoint3 rootPos = a_actor->GetPosition();
+		//			RE::NiPoint3 pos = rootPos + RE::NiPoint3{ 0.f, 0.f, 50.f };
+		//			g_trueHUD->DrawArrow(rootPos, rootPos + worldVelocity);
+		//			g_trueHUD->DrawArrow(pos, pos + worldAcceleration, 10.f, 0.f, 0xFFFF00FF);
+		//		}
+		//#endif
 	}
 
 	float pitch, roll;
@@ -829,14 +821,13 @@ void DirectionalMovementHandler::UpdateLeaning(RE::Actor* a_actor, [[maybe_unuse
 
 void DirectionalMovementHandler::UpdateCameraAutoRotation()
 {
-		if (APIs::IDRC  && APIs::IDRC->GetDragon()) {
-			_currentAutoCameraRotationSpeed = 0.f;
-			return;
-		}
+	if (APIs::IDRC && APIs::IDRC->GetDragon()) {
+		_currentAutoCameraRotationSpeed = 0.f;
+		return;
+	}
 
 	auto playerCamera = RE::PlayerCamera::GetSingleton();
-	if (playerCamera && playerCamera->currentState && (playerCamera->currentState->id == RE::CameraState::kThirdPerson 
-		|| playerCamera->currentState->id == RE::CameraState::kMount || playerCamera->currentState->id == RE::CameraState::kDragon)) {
+	if (playerCamera && playerCamera->currentState && (playerCamera->currentState->id == RE::CameraState::kThirdPerson || playerCamera->currentState->id == RE::CameraState::kMount || playerCamera->currentState->id == RE::CameraState::kDragon)) {
 		RE::Actor* cameraTarget = nullptr;
 		auto thirdPersonState = static_cast<RE::ThirdPersonState*>(playerCamera->currentState.get());
 		bool bIsMounted = thirdPersonState->id == RE::CameraState::kMount;
@@ -850,7 +841,7 @@ void DirectionalMovementHandler::UpdateCameraAutoRotation()
 		} else {
 			cameraTarget = RE::PlayerCharacter::GetSingleton();
 		}
-		
+
 		if (!GetFreeCameraEnabled() || (!IsFreeCamera() && !bIsMounted && !bIsMountedDragon) || _bShouldFaceCrosshair || IsCameraResetting() || HasTargetLocked() || _cameraRotationDelayTimer > 0.f) {
 			_currentAutoCameraRotationSpeed = 0.f;
 			return;
@@ -1019,7 +1010,7 @@ bool DirectionalMovementHandler::ProcessInput(RE::NiPoint2& a_inputDirection, RE
 	if (Settings::bThumbstickBounceFix) {
 		SetLastInputDirection(normalizedInputDirection);
 	}
-	
+
 	RE::NiPoint2 forwardVector(0.f, 1.f);
 	RE::NiPoint2 characterDirection = Vec2Rotate(forwardVector, currentCharacterRot);
 	RE::NiPoint2 cameraRelativeInputDirection = Vec2Rotate(a_inputDirection, -currentCameraRotOffset);
@@ -1126,8 +1117,7 @@ void DirectionalMovementHandler::SetDesiredAngleToTarget(RE::PlayerCharacter* a_
 		!_bHasMovementInput &&
 		_attackState == AttackState::kNone &&
 		!RE::PlayerCharacter::GetSingleton()->IsBlocking() &&
-		abs(angleDelta) < PI4) 
-	{
+		abs(angleDelta) < PI4) {
 		return;
 	}
 
@@ -1181,8 +1171,8 @@ void DirectionalMovementHandler::UpdateRotation(bool bForceInstant /*= false */)
 
 			if (animationGraphManagerPtr) {
 				auto& graphManagerRuntimeData = animationGraphManagerPtr->GetRuntimeData();
-				auto activeGraph = graphManagerRuntimeData.activeGraph;				
-				
+				auto activeGraph = graphManagerRuntimeData.activeGraph;
+
 				RE::BShkbAnimationGraph* animationGraph = animationGraphManagerPtr->graphs[activeGraph].get();
 				BShkbAnimationGraph_GetCurrentMovementTypeName(animationGraph, &string);
 
@@ -1244,7 +1234,7 @@ void DirectionalMovementHandler::UpdateRotation(bool bForceInstant /*= false */)
 				rotationSpeedMult *= 0.69f - submergeLevel + ((0.31f + submergeLevel) * Settings::fWaterRotationSpeedMult);
 			}
 		}
-		
+
 		if (rotationSpeedMult <= 0.f) {
 			return;
 		}
@@ -1265,7 +1255,7 @@ void DirectionalMovementHandler::UpdateRotation(bool bForceInstant /*= false */)
 
 	float aiProcessRotationSpeed = angleDelta * (1 / playerDeltaTime);
 	SetDesiredAIProcessRotationSpeed(aiProcessRotationSpeed);
-	
+
 	playerCharacter->SetHeading(playerCharacter->data.angle.z + angleDelta);
 
 	thirdPersonState->freeRotation.x = NormalRelativeAngle(thirdPersonState->freeRotation.x - angleDelta);
@@ -1399,8 +1389,7 @@ TDM_API::DirectionalMovementMode DirectionalMovementHandler::GetDirectionalMovem
 bool DirectionalMovementHandler::GetFreeCameraEnabled() const
 {
 	auto playerCharacter = RE::PlayerCharacter::GetSingleton();
-	if (playerCharacter)
-	{
+	if (playerCharacter) {
 		return (playerCharacter->AsActorState()->GetWeaponState() == RE::WEAPON_STATE::kSheathed ? Settings::uDirectionalMovementSheathed : Settings::uDirectionalMovementDrawn) != DirectionalMovementMode::kDisabled;
 	}
 
@@ -1412,7 +1401,7 @@ bool DirectionalMovementHandler::IsPlayerAIDriven() const
 	auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 
 	auto& runtimeData = playerCharacter->GetPlayerRuntimeData();
-	if (/*runtimeData.playerFlags.aiControlledToPos || runtimeData.playerFlags.aiControlledFromPos || */runtimeData.playerFlags.aiControlledPackage) {
+	if (/*runtimeData.playerFlags.aiControlledToPos || runtimeData.playerFlags.aiControlledFromPos || */ runtimeData.playerFlags.aiControlledPackage) {
 		return true;
 	}
 
@@ -1439,16 +1428,14 @@ bool DirectionalMovementHandler::IsTDMRotationLocked() const
 		playerCharacter->GetGraphVariableBool(GraphVarNames::TDM_LockRotation, result);
 		return result;
 	}
-	
+
 	return false;
 }
 
 void DirectionalMovementHandler::ResetCamera()
 {
 	auto playerCamera = RE::PlayerCamera::GetSingleton();
-	if (playerCamera->currentState && playerCamera->currentState->id == RE::CameraState::kThirdPerson 
-		|| playerCamera->currentState->id == RE::CameraState::kMount
-		|| playerCamera->currentState->id == RE::CameraState::kDragon) {
+	if (playerCamera->currentState && playerCamera->currentState->id == RE::CameraState::kThirdPerson || playerCamera->currentState->id == RE::CameraState::kMount || playerCamera->currentState->id == RE::CameraState::kDragon) {
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 		auto thirdPersonState = static_cast<RE::ThirdPersonState*>(playerCamera->currentState.get());
 		_desiredCameraAngleX = playerCharacter->data.angle.z;
@@ -1467,28 +1454,25 @@ bool DirectionalMovementHandler::ToggleTargetLock(bool bEnable, bool bPressedMan
 	ResetLockBehindTarget();
 
 	auto playerCharacter = RE::PlayerCharacter::GetSingleton();
-	if (bEnable)
-	{
-		if (RE::MenuTopicManager::GetSingleton()->speaker) // don't enter lockon during dialogue
+	if (bEnable) {
+		if (RE::MenuTopicManager::GetSingleton()->speaker)  // don't enter lockon during dialogue
 		{
 			return false;
 		}
 
 		RE::ActorHandle actor;
 
-		if (APIs::IDRC  && APIs::IDRC->UseTarget())
-		{
+		if (APIs::IDRC && APIs::IDRC->UseTarget()) {
 			// in case the IDRC dragon has a current combat target, lock onto that target
 			actor = APIs::IDRC->GetCurrentTarget();
-		} 
-		
-		if (!actor) // no target provided by IDRC, use FindTarget()
+		}
+
+		if (!actor)  // no target provided by IDRC, use FindTarget()
 		{
 			actor = FindTarget(bPressedManually ? TargetLockSelectionMode::kCombined : TargetLockSelectionMode::kClosest);
 		}
 
-		if (actor) 
-		{
+		if (actor) {
 			SetTarget(actor);
 
 			// Set graph variable
@@ -1508,8 +1492,7 @@ bool DirectionalMovementHandler::ToggleTargetLock(bool bEnable, bool bPressedMan
 		}
 	}
 
-	if (!bEnable || HasTargetLocked())
-	{
+	if (!bEnable || HasTargetLocked()) {
 		SetTarget(RE::ActorHandle());
 
 		// Set graph variable
@@ -1574,25 +1557,22 @@ RE::NiPoint3 DirectionalMovementHandler::GetTargetPosition() const
 
 void DirectionalMovementHandler::ClearTargets()
 {
-	if (_target)
-	{
+	if (_target) {
 		ToggleTargetLock(false);
 	}
-	if (_softTarget)
-	{
+	if (_softTarget) {
 		SetSoftTarget(RE::ActorHandle());
 	}
 }
 
 void DirectionalMovementHandler::OverrideControllerBufferDepth(bool a_override)
 {
-	if (a_override)	{
+	if (a_override) {
 		if (_defaultControllerBufferDepth == -1.f) {
 			_defaultControllerBufferDepth = *g_fControllerBufferDepth;
 		}
 		*g_fControllerBufferDepth = Settings::fControllerBufferDepth;
-	}
-	else if (_defaultControllerBufferDepth > 0.f) {
+	} else if (_defaultControllerBufferDepth > 0.f) {
 		*g_fControllerBufferDepth = _defaultControllerBufferDepth;
 	}
 }
@@ -1600,8 +1580,7 @@ void DirectionalMovementHandler::OverrideControllerBufferDepth(bool a_override)
 float DirectionalMovementHandler::GetTargetLockDistanceRaceSizeMultiplier(RE::TESRace* a_race) const
 {
 	if (a_race) {
-		switch (a_race->data.raceSize.get())
-		{
+		switch (a_race->data.raceSize.get()) {
 		case RE::RACE_SIZE::kMedium:
 		default:
 			return 1.f;
@@ -1621,11 +1600,10 @@ bool DirectionalMovementHandler::CheckCurrentTarget(RE::ActorHandle a_target, bo
 {
 	auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 
-	if (!a_target)
-	{
+	if (!a_target) {
 		return false;
 	}
-	
+
 	auto target = a_target.get();
 	if (!target || target->IsDisabled() || !target->parentCell || target->parentCell->cellDetached) {
 		return false;
@@ -1639,8 +1617,7 @@ bool DirectionalMovementHandler::CheckCurrentTarget(RE::ActorHandle a_target, bo
 		target->GetPosition().GetDistance(playerCharacter->GetPosition()) > (Settings::fTargetLockDistance * GetTargetLockDistanceRaceSizeMultiplier(target->GetRace()) * _targetLockDistanceHysteresis) ||
 		target->AsActorValueOwner()->GetActorValue(RE::ActorValue::kInvisibility) > 0 ||
 		//RE::UI::GetSingleton()->IsMenuOpen("Dialogue Menu"))
-		RE::MenuTopicManager::GetSingleton()->speaker)
-	{
+		RE::MenuTopicManager::GetSingleton()->speaker) {
 		return false;
 	}
 
@@ -1648,18 +1625,14 @@ bool DirectionalMovementHandler::CheckCurrentTarget(RE::ActorHandle a_target, bo
 	if (playerCharacter->GetMount(playerMount) && playerMount.get() == a_target.get().get())
 		return false;
 
-	if (Settings::bTargetLockTestLOS)
-	{
-		if (bInstantLOS)
-		{
+	if (Settings::bTargetLockTestLOS) {
+		if (bInstantLOS) {
 			bool r8 = false;
 			bool bHasLOS = playerCharacter->HasLineOfSight(a_target.get().get(), r8);
 			if (!bHasLOS) {
 				return false;
 			}
-		}
-		else 
-		{
+		} else {
 			auto timeNow = std::chrono::system_clock::now();
 
 			bool r8 = false;
@@ -1679,16 +1652,13 @@ bool DirectionalMovementHandler::CheckCurrentTarget(RE::ActorHandle a_target, bo
 
 void DirectionalMovementHandler::UpdateTargetLock()
 {
-	if (HasTargetLocked())
-	{		
+	if (HasTargetLocked()) {
 		auto playerCamera = RE::PlayerCamera::GetSingleton();
-		if (playerCamera && playerCamera->currentState->id == RE::CameraStates::kVATS)
-		{
+		if (playerCamera && playerCamera->currentState->id == RE::CameraStates::kVATS) {
 			ToggleTargetLock(false);
 		}
 
-		if (!CheckCurrentTarget(_target))
-		{
+		if (!CheckCurrentTarget(_target)) {
 			ToggleTargetLock(false);
 		}
 
@@ -1708,7 +1678,7 @@ bool DirectionalMovementHandler::IsActorValidTarget(RE::ActorPtr a_actor, bool a
 	RE::ActorPtr playerMount = nullptr;
 	if (playerCharacter->GetMount(playerMount) && playerMount == a_actor)
 		return false;
-	
+
 	if (a_actor->formType != RE::FormType::ActorCharacter)
 		return false;
 
@@ -1769,7 +1739,7 @@ RE::ActorHandle DirectionalMovementHandler::FindTarget(TargetLockSelectionMode a
 	RE::NiPoint3 forwardVector(0.f, 1.f, 0.f);
 	//RE::NiPoint3 cameraPosition = playerCamera->pos;
 	//RE::NiPoint3 cameraAngle = GetCameraRotation();
-	
+
 	RE::ActorHandle bestTarget;
 	float bestDistance = FLT_MAX;
 	float bestDot = -1.f;
@@ -1788,18 +1758,18 @@ RE::ActorHandle DirectionalMovementHandler::FindTarget(TargetLockSelectionMode a
 	for (auto& actorHandle : actorHandles) {
 		auto actor = actorHandle.get();
 		if (a_bSkipCurrent && actorHandle == _target) {
-		    continue;
+			continue;
 		}
 		if (IsActorValidTarget(actor)) {
 			float targetLockMaxDistance = Settings::fTargetLockDistance * GetTargetLockDistanceRaceSizeMultiplier(actor->GetRace());
-			
+
 			auto targetPoint = GetBestTargetPoint(actorHandle);
 
 			RE::NiPoint3 actorPosition = targetPoint ? targetPoint->world.translate : actor->GetLookingAtLocation();
 			RE::NiPoint3 directionVector = actorPosition - playerPosition;
 
 			float distance = directionVector.Unitize();
-			
+
 			if (distance <= targetLockMaxDistance) {
 				switch (a_mode) {
 				case TargetLockSelectionMode::kClosest:
@@ -1816,7 +1786,7 @@ RE::ActorHandle DirectionalMovementHandler::FindTarget(TargetLockSelectionMode a
 							bestTarget = actorHandle;
 						}
 						break;
-					}					
+					}
 				case TargetLockSelectionMode::kCombined:
 					{
 						float dot = getDot(directionVector);
@@ -1910,8 +1880,8 @@ bool DirectionalMovementHandler::SwitchTargetPoint(Direction a_direction)
 		float currentTargetDepth;
 		RE::NiPoint2 newTargetScreenPosition;
 		float newTargetDepth;
-		RE::NiCamera::WorldPtToScreenPt3((float(*)[4])g_worldToCamMatrix, *g_viewPort, currentTargetPos, currentTargetScreenPosition.x, currentTargetScreenPosition.y, currentTargetDepth, 1e-5f);
-		RE::NiCamera::WorldPtToScreenPt3((float(*)[4])g_worldToCamMatrix, *g_viewPort, newTargetPos, newTargetScreenPosition.x, newTargetScreenPosition.y, newTargetDepth, 1e-5f);
+		RE::NiCamera::WorldPtToScreenPt3((float (*)[4])g_worldToCamMatrix, *g_viewPort, currentTargetPos, currentTargetScreenPosition.x, currentTargetScreenPosition.y, currentTargetDepth, 1e-5f);
+		RE::NiCamera::WorldPtToScreenPt3((float (*)[4])g_worldToCamMatrix, *g_viewPort, newTargetPos, newTargetScreenPosition.x, newTargetScreenPosition.y, newTargetDepth, 1e-5f);
 
 		if (newTargetDepth < 0.f) {  // offscreen
 			continue;
@@ -1952,7 +1922,6 @@ bool DirectionalMovementHandler::SwitchTargetPoint(Direction a_direction)
 				bChangedTargetPoint = true;
 			}
 		}
-
 	}
 
 	return bChangedTargetPoint;
@@ -2000,8 +1969,8 @@ RE::ActorHandle DirectionalMovementHandler::SwitchScreenTarget(Direction a_direc
 				float currentTargetDepth;
 				RE::NiPoint2 newTargetScreenPosition;
 				float newTargetDepth;
-				RE::NiCamera::WorldPtToScreenPt3((float(*)[4])g_worldToCamMatrix, *g_viewPort, currentTargetPosition, currentTargetScreenPosition.x, currentTargetScreenPosition.y, currentTargetDepth, 1e-5f);
-				RE::NiCamera::WorldPtToScreenPt3((float(*)[4])g_worldToCamMatrix, *g_viewPort, newTargetPosition, newTargetScreenPosition.x, newTargetScreenPosition.y, newTargetDepth, 1e-5f);
+				RE::NiCamera::WorldPtToScreenPt3((float (*)[4])g_worldToCamMatrix, *g_viewPort, currentTargetPosition, currentTargetScreenPosition.x, currentTargetScreenPosition.y, currentTargetDepth, 1e-5f);
+				RE::NiCamera::WorldPtToScreenPt3((float (*)[4])g_worldToCamMatrix, *g_viewPort, newTargetPosition, newTargetScreenPosition.x, newTargetScreenPosition.y, newTargetDepth, 1e-5f);
 
 				if (newTargetDepth < 0.f) {  // offscreen
 					continue;
@@ -2034,7 +2003,7 @@ RE::ActorHandle DirectionalMovementHandler::SwitchScreenTarget(Direction a_direc
 				if (bIsCorrectDirection) {
 					RE::NiPoint2 distanceVector = newTargetScreenPosition - currentTargetScreenPosition;
 					float screenDistance = distanceVector.Unitize();
-					float directionMult = 2.f - directionVector.Dot(distanceVector); // so targets that are closer to the desired direction are given better score than closer targets that aren't really in that direction
+					float directionMult = 2.f - directionVector.Dot(distanceVector);  // so targets that are closer to the desired direction are given better score than closer targets that aren't really in that direction
 
 					if (screenDistance * directionMult < bestScreenDistance) {
 						bestScreenDistance = screenDistance;
@@ -2167,8 +2136,7 @@ bool DirectionalMovementHandler::SetDesiredAngleToMagnetismTarget()
 		if (IsActorValidTarget(actor)) {
 			auto actorPosition = actor->GetPosition();
 			auto distance = actorPosition.GetDistance(playerPosition);
-			if (distance < _meleeMagnetismRange)
-			{
+			if (distance < _meleeMagnetismRange) {
 				RE::NiPoint2 directionToTarget = RE::NiPoint2(-(actorPosition.x - playerPosition.x), actorPosition.y - playerPosition.y);
 				directionToTarget.Unitize();
 
@@ -2177,8 +2145,7 @@ bool DirectionalMovementHandler::SetDesiredAngleToMagnetismTarget()
 
 				float angleDelta = NormalRelativeAngle(GetAngle(desiredDirection, directionToTarget));
 				//if (GetAngleDiff(angleDelta, magnetismAngleDelta) < fabs(magnetismAngleDelta) || GetAngleDiff(angleDelta, -magnetismAngleDelta) < fabs(magnetismAngleDelta))
-				if (fabs(angleDelta) < fabs(magnetismAngleDelta) && distance < smallestDistance)
-				{
+				if (fabs(angleDelta) < fabs(magnetismAngleDelta) && distance < smallestDistance) {
 					smallestDistance = distance;
 					magnetismAngleDelta = angleDelta;
 					bFoundMagnetismTarget = true;
@@ -2225,7 +2192,7 @@ void DirectionalMovementHandler::SetTarget(RE::ActorHandle a_target)
 			}
 		}
 	}
-	
+
 	if (Settings::bHeadtracking && !GetForceDisableHeadtracking() && _target) {
 		SetHeadtrackTarget(RE::HighProcessData::HEAD_TRACK_TYPE::kDialogue, a_target.get().get());
 	}
@@ -2295,7 +2262,7 @@ void DirectionalMovementHandler::RemoveTargetLockReticle()
 void DirectionalMovementHandler::SetHeadtrackTarget(RE::HighProcessData::HEAD_TRACK_TYPE a_headtrackType, RE::TESObjectREFR* a_target)
 {
 	auto playerCharacter = RE::PlayerCharacter::GetSingleton();
-	auto currentProcess = playerCharacter->GetActorRuntimeData().currentProcess;	
+	auto currentProcess = playerCharacter->GetActorRuntimeData().currentProcess;
 	if (a_target) {
 		currentProcess->high->SetHeadtrackTarget(a_headtrackType, a_target);
 	} else {
@@ -2316,18 +2283,15 @@ void DirectionalMovementHandler::UpdateCameraHeadtracking()
 	float cameraPitchOffset = 0.f;
 	float cameraYawOffset = 0.f;
 
-	if (playerCamera->currentState->id == RE::CameraState::kThirdPerson 
-		|| playerCamera->currentState->id == RE::CameraState::kMount
-		|| playerCamera->currentState->id == RE::CameraState::kDragon)
-	{
+	if (playerCamera->currentState->id == RE::CameraState::kThirdPerson || playerCamera->currentState->id == RE::CameraState::kMount || playerCamera->currentState->id == RE::CameraState::kDragon) {
 		auto currentState = static_cast<RE::ThirdPersonState*>(playerCamera->currentState.get());
 
 		cameraYawOffset = NormalRelativeAngle(currentState->freeRotation.x);
 		cameraPitchOffset = currentState->freeRotation.y;
 	} else if (playerCamera->currentState->id != RE::CameraState::kFirstPerson) {
-	    return;
+		return;
 	}
-	
+
 	RE::NiPoint3 cameraPos = GetCameraPos();
 
 	if (Settings::uCameraHeadtrackingMode == CameraHeadtrackingMode::kDisable && !(cameraYawOffset < TWOTHIRDS_PI && cameraYawOffset > -TWOTHIRDS_PI)) {
@@ -2336,7 +2300,7 @@ void DirectionalMovementHandler::UpdateCameraHeadtracking()
 		playerCharacter->GetActorRuntimeData().currentProcess->SetHeadtrackTarget(playerCharacter, cameraPos);
 		return;
 	}
-	
+
 	float offsetMult = Settings::fCameraHeadtrackingStrength;
 	cameraYawOffset *= offsetMult;
 	float yaw = NormalRelativeAngle(playerCharacter->data.angle.z + cameraYawOffset - PI2);
@@ -2496,17 +2460,14 @@ RE::NiPoint3 DirectionalMovementHandler::GetCameraRotation()
 	RE::PlayerCharacter* player = RE::PlayerCharacter::GetSingleton();
 	RE::NiPoint3 ret;
 
-	if (playerCamera->currentState->id == RE::CameraStates::kFirstPerson)
-	{
+	if (playerCamera->currentState->id == RE::CameraStates::kFirstPerson) {
 		const auto firstPersonState = static_cast<RE::FirstPersonState*>(playerCamera->cameraStates[RE::CameraState::kFirstPerson].get());
 		RE::NiPoint3 angle;
 		firstPersonState->firstPersonCameraObj->world.rotate.ToEulerAnglesXYZ(angle);
 		ret.x = player->data.angle.x - angle.x;
 		ret.y = angle.y;
-		ret.z = player->data.angle.z; //NormalAbsoluteAngle(-angle.z);
-	} else if (playerCamera->currentState->id == RE::CameraStates::kThirdPerson 
-				|| playerCamera->currentState->id == RE::CameraStates::kMount
-				|| playerCamera->currentState->id == RE::CameraStates::kDragon) {
+		ret.z = player->data.angle.z;  //NormalAbsoluteAngle(-angle.z);
+	} else if (playerCamera->currentState->id == RE::CameraStates::kThirdPerson || playerCamera->currentState->id == RE::CameraStates::kMount || playerCamera->currentState->id == RE::CameraStates::kDragon) {
 		const auto thirdPersonState = static_cast<RE::ThirdPersonState*>(playerCamera->currentState.get());
 		ret.x = player->data.angle.x + thirdPersonState->freeRotation.y;
 		ret.y = 0.f;
@@ -2531,9 +2492,8 @@ void DirectionalMovementHandler::ResetLockBehindTarget()
 
 void DirectionalMovementHandler::ToggleLockBehindTarget()
 {
-	if (HasTargetLocked() && Settings::bTargetLockEnableLockBehindTarget)
-	{
-		if(_isLockedCameraTransitioning) {
+	if (HasTargetLocked() && Settings::bTargetLockEnableLockBehindTarget) {
+		if (_isLockedCameraTransitioning) {
 			return;
 		}
 
@@ -2548,7 +2508,7 @@ float DirectionalMovementHandler::GetNominalCameraToPlayerDistance() const
 	// The actual distance can be smaller in case the camera collides with the environment
 
 	RE::ThirdPersonState* thirdPersonState = nullptr;
-	
+
 	auto playerCamera = RE::PlayerCamera::GetSingleton();
 	bool bIsHorseCamera = playerCamera->currentState->id == RE::CameraState::kMount;
 	bool bIsDragonCamera = playerCamera->currentState->id == RE::CameraState::kDragon;
@@ -2568,9 +2528,9 @@ float DirectionalMovementHandler::GetNominalCameraToPlayerDistance() const
 		cameraToPlayerDist = horseCameraState->posOffsetActual.Length();
 	} else if (bIsDragonCamera) {
 		auto dragonCameraState = static_cast<RE::DragonCameraState*>(thirdPersonState);
-		// in-game player-camera distance for the dragon camera is not posOffsetActual.Length(), 
+		// in-game player-camera distance for the dragon camera is not posOffsetActual.Length(),
 		// but scaled by the target zoom offset as below:
-		cameraToPlayerDist = (3.0f  + 2.0f * thirdPersonState->targetZoomOffset) * dragonCameraState->posOffsetActual.Length();
+		cameraToPlayerDist = (3.0f + 2.0f * thirdPersonState->targetZoomOffset) * dragonCameraState->posOffsetActual.Length();
 	}
 	return cameraToPlayerDist;
 }
@@ -2599,7 +2559,7 @@ void DirectionalMovementHandler::UpdateMoveCameraBehindTarget(const float a_dist
 		return;
 	}
 
-	if(_isLockedCameraTransitioning) {
+	if (_isLockedCameraTransitioning) {
 		return;
 	}
 
@@ -2610,49 +2570,41 @@ void DirectionalMovementHandler::UpdateMoveCameraBehindTarget(const float a_dist
 		nominalCameraToPlayerDist = cameraToPlayerDist;
 	}
 
-	if (_enableLockBehindTarget)
-	{
+	if (_enableLockBehindTarget) {
 		float fScale = 1.f;
 
 		// Adjust fScale to compensate for the larger camera-player distance in the dragon camera state
 		auto playerCamera = RE::PlayerCamera::GetSingleton();
-		if (playerCamera && playerCamera->currentState && playerCamera->currentState->id == RE::CameraState::kDragon )
-		{
+		if (playerCamera && playerCamera->currentState && playerCamera->currentState->id == RE::CameraState::kDragon) {
 			RE::DragonCameraState* dragonCameraState = nullptr;
 			dragonCameraState = static_cast<RE::DragonCameraState*>(playerCamera->currentState.get());
-			if (dragonCameraState)
-			{
-				if (auto dragonRefPtr = dragonCameraState->dragonHandle.get())
-				{
+			if (dragonCameraState) {
+				if (auto dragonRefPtr = dragonCameraState->dragonHandle.get()) {
 					auto* dragonActor = dragonRefPtr->As<RE::Actor>();
-					if (dragonActor && GetFlyingState(dragonActor) != 0)
-					{
+					if (dragonActor && GetFlyingState(dragonActor) != 0) {
 						// disable lock behind target in case the dragon mount is not grounded
 						if (_moveCameraBehindTarget) {
 							_isLockedCameraTransitioning = true;
 						}
 						_moveCameraBehindTarget = false;
 						return;
-					} 
+					}
 				}
 
 				fScale = 0.5f * (3.0f + 2.0f * dragonCameraState->targetZoomOffset);
 			}
 		}
 
-		if (!_moveCameraBehindTarget && nominalCameraToPlayerDist > a_distanceToTarget + fScale * Settings::fCameraBehindTargetMinDistance + fScale * Settings::fCameraBehindTargetNoSwitchRange)
-		{
+		if (!_moveCameraBehindTarget && nominalCameraToPlayerDist > a_distanceToTarget + fScale * Settings::fCameraBehindTargetMinDistance + fScale * Settings::fCameraBehindTargetNoSwitchRange) {
 			// switch to behind-target position if player-camera distance is more than  fCameraBehindTargetMinDistance + fCameraBehindTargetNoSwitchRange larger than the player-target distance
 			_moveCameraBehindTarget = true;
 			_isLockedCameraTransitioning = true;
-		} else if (_moveCameraBehindTarget && nominalCameraToPlayerDist < a_distanceToTarget + fScale * Settings::fCameraBehindTargetMinDistance)
-		{
+		} else if (_moveCameraBehindTarget && nominalCameraToPlayerDist < a_distanceToTarget + fScale * Settings::fCameraBehindTargetMinDistance) {
 			// switch to normal position if player-camera distance is less than fCameraBehindTargetMinDistance behind the target
 			_moveCameraBehindTarget = false;
 			_isLockedCameraTransitioning = true;
 		}
-	} else
-	{
+	} else {
 		if (_moveCameraBehindTarget) {
 			_isLockedCameraTransitioning = true;
 		}
@@ -2700,11 +2652,9 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 	RE::Actor* yawActor = static_cast<RE::Actor*>(playerCharacter);
 	if (bIsDragonCamera) {
 		auto dragonCameraState = static_cast<RE::DragonCameraState*>(thirdPersonState);
-		if (auto dragonRefPtr = dragonCameraState->dragonHandle.get())
-		{
+		if (auto dragonRefPtr = dragonCameraState->dragonHandle.get()) {
 			yawActor = dragonRefPtr->As<RE::Actor>();
-		} else
-		{
+		} else {
 			logger::warn("LookAtTarget - Failed to get dragon for yaw");
 		}
 	}
@@ -2725,13 +2675,11 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 	float yawAdjustSpeed = targetLockAdjustSpeeds.yaw;
 	float pitchAdjustSpeed = targetLockAdjustSpeeds.pitch;
 
-	
 	float zOffset = distanceToTarget * Settings::fTargetLockPitchOffsetStrength;
 
 	// scaling compensates for the larger camera-player distance in the dragon camera state
 	float fScale = bIsDragonCamera ? 0.5f * (3.0f + 2.0f * thirdPersonState->targetZoomOffset) : 1.f;
-	if (_moveCameraBehindTarget)
-	{
+	if (_moveCameraBehindTarget) {
 		float nominalCameraToPlayerDist = GetNominalCameraPosition(playerPos, cameraPos).GetDistance(playerPos);
 		// multiplier reduces offset as camera gets closer to target.
 		float offsetMultiplier = 1.f - (distanceToTarget + fScale * Settings::fCameraBehindTargetMinDistance) / nominalCameraToPlayerDist;
@@ -2777,15 +2725,13 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 
 	_isBehind = (projectedDirectionXY.Dot(isBehindDirection) < 0);
 
-	if (_isLockedCameraTransitioning && !_isLockedCameraTransitioning_prev)
-	{
+	if (_isLockedCameraTransitioning && !_isLockedCameraTransitioning_prev) {
 		_isBehind_prev = _isBehind;
 		_moveCameraBehindTarget_prev = _moveCameraBehindTarget;
 	}
 	_isLockedCameraTransitioning_prev = _isLockedCameraTransitioning;
 
-	if (Settings::bTargetLockEnableLockBehindTarget && _isLockedCameraTransitioning && !_isBehind_prev && _moveCameraBehindTarget == _moveCameraBehindTarget_prev)
-	{
+	if (Settings::bTargetLockEnableLockBehindTarget && _isLockedCameraTransitioning && !_isBehind_prev && _moveCameraBehindTarget == _moveCameraBehindTarget_prev) {
 		// keep camera movement stable during camera collisions with the environment
 		_isBehind = false;
 	}
@@ -2794,7 +2740,7 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 	_isBehind_prev = _isBehind;
 
 	// If the camera should move behind the player, use the camera-target line as 2nd reference for deltaAngle
-	RE::NiPoint2 currentCameraDirection = isBehindDirection; 
+	RE::NiPoint2 currentCameraDirection = isBehindDirection;
 	if (_moveCameraBehindTarget) {
 		// If the camera should move behind the target, use the target-player line as 2nd reference for deltaAngle
 		// Using the camera-target line would result in large angle variations (ie camera oscillations) when the camera is close to the target
@@ -2805,7 +2751,7 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 	// Use the actual camera-to-target angle when the target is behind the camera.
 	// Comparing against the reversed camera direction makes a directly-behind target
 	// appear already aligned, leaving the camera facing away from it.
-	float behindAngle = _isLockedCameraTransitioning ? -PI2 : GetAngle(currentCameraDirection, projectedDirectionXY); // always transition counterclockwise
+	float behindAngle = _isLockedCameraTransitioning ? -PI2 : GetAngle(currentCameraDirection, projectedDirectionXY);  // always transition counterclockwise
 	float angleDelta = _isBehind ? behindAngle : GetAngle(currentCameraDirection, projectedDirectionXY);
 	if (_moveCameraBehindTarget) {
 		float cameraDirectionYaw = std::atan2(currentCameraDirection.x, currentCameraDirection.y);
@@ -2819,7 +2765,7 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 	const float realTimeDeltaTime = GetRealTimeDeltaTime() < 0.05f ? GetRealTimeDeltaTime() : 0.05f;
 
 	float desiredFreeCameraRotation = currentCameraYawOffset + angleDelta;
-	if (_isLockedCameraTransitioning && !_isBehind && fabs(angleDelta) < PI/180.f) {
+	if (_isLockedCameraTransitioning && !_isBehind && fabs(angleDelta) < PI / 180.f) {
 		_isLockedCameraTransitioning = false;
 		_isLockedCameraTransitioning_prev = false;
 	}
@@ -2828,9 +2774,8 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 		thirdPersonState->freeRotation.x = InterpAngleTo(currentCameraYawOffset, desiredFreeCameraRotation, realTimeDeltaTime, yawAdjustSpeed);
 	}
 
-	if (_isBehind)
-	{
-		return; // don't adjust pitch
+	if (_isBehind) {
+		return;  // don't adjust pitch
 	}
 
 	// pitch
@@ -2850,11 +2795,11 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 	if (bIsHorseCamera || bIsDragonCamera) {
 		// for horse and dragon cameras, the reference pitch is always 0
 		referencePitch = 0.f;
-	}		
+	}
 	float desiredCameraAngle = referencePitch + cameraAngle.x;
 
-	playerCharacter->data.angle.x = _desiredPlayerPitch;															// player pitch
-	
+	playerCharacter->data.angle.x = _desiredPlayerPitch;  // player pitch
+
 	if (bIsHorseCamera) {
 		// update pitch only when riding a horse, not a dragon
 		// changing the dragon's pitch would result in flickering of the dragon's orientation while it transitions between flying states
@@ -2877,20 +2822,20 @@ void DirectionalMovementHandler::LookAtTarget(RE::ActorHandle a_target)
 	}
 }
 
-RE::NiPoint3 DirectionalMovementHandler::GetCameraAngle(RE::NiPoint3& a_playerPos, RE::NiPoint3& a_cameraPos, RE::NiPoint3& a_cameraDirection) 
+RE::NiPoint3 DirectionalMovementHandler::GetCameraAngle(RE::NiPoint3& a_playerPos, RE::NiPoint3& a_cameraPos, RE::NiPoint3& a_cameraDirection)
 {
-	RE::NiPoint3 cameraAngle =  ToOrientationRotation(a_cameraDirection);
+	RE::NiPoint3 cameraAngle = ToOrientationRotation(a_cameraDirection);
 
 	if (!RE::PlayerCharacter::GetSingleton()->GetParentCell()->IsInteriorCell()) {
 		// determine vertical projection of the camera position to the minimal height above ground
 		RE::NiPoint3 offsetGroundPos = a_cameraPos;
-		offsetGroundPos.z =  GetLandHeightWithWater(a_cameraPos) + Settings::fTargetLockMinHeightAboveGround;
+		offsetGroundPos.z = GetLandHeightWithWater(a_cameraPos) + Settings::fTargetLockMinHeightAboveGround;
 		RE::NiPoint3 offsetGroundPosToPlayer = RE::NiPoint3(a_playerPos.x - offsetGroundPos.x, a_playerPos.y - offsetGroundPos.y, a_playerPos.z - offsetGroundPos.z);
 		RE::NiPoint3 offsetGroundPosToPlayerDirection = offsetGroundPosToPlayer;
 		offsetGroundPosToPlayerDirection.Unitize();
 
 		// get the angle from the offsetGroundPos to the player
-		RE::NiPoint3 offsetGroundPosAngle =  ToOrientationRotation(offsetGroundPosToPlayerDirection);
+		RE::NiPoint3 offsetGroundPosAngle = ToOrientationRotation(offsetGroundPosToPlayerDirection);
 
 		// use offsetGroundPosAngle to adjust the camera pitch if needed
 		if (offsetGroundPosAngle.x < cameraAngle.x) {
@@ -3002,16 +2947,14 @@ void DirectionalMovementHandler::InitCameraModsCompatibility()
 	if (hMod) {
 		MODULEINFO mi;
 		GetModuleInformation(GetCurrentProcess(), hMod, &mi, sizeof(mi));
-		if (mi.SizeOfImage != ICSignatures::SizeOfImage)
-		{
+		if (mi.SizeOfImage != ICSignatures::SizeOfImage) {
 			return;
 		}
 
 		const auto ntHeader = ImageNtHeader(hMod);
-		if (ntHeader->Signature != ICSignatures::Signature || 
-			ntHeader->OptionalHeader.AddressOfEntryPoint != ICSignatures::AddressOfEntryPoint || 
-			ntHeader->FileHeader.TimeDateStamp != ICSignatures::TimeDateStamp)
-		{
+		if (ntHeader->Signature != ICSignatures::Signature ||
+			ntHeader->OptionalHeader.AddressOfEntryPoint != ICSignatures::AddressOfEntryPoint ||
+			ntHeader->FileHeader.TimeDateStamp != ICSignatures::TimeDateStamp) {
 			return;
 		}
 
@@ -3033,10 +2976,9 @@ void DirectionalMovementHandler::InitCameraModsCompatibility()
 
 						// Now check for our match
 						if (v0 == ICSignatures::FileVersion[0] && v1 == ICSignatures::FileVersion[1] &&
-							v2 == ICSignatures::FileVersion[2] && v3 == ICSignatures::FileVersion[3])
-						{
+							v2 == ICSignatures::FileVersion[2] && v3 == ICSignatures::FileVersion[3]) {
 							_ImprovedCamera_IsFirstPerson = reinterpret_cast<bool*>(reinterpret_cast<uintptr_t>(hMod) + 0x4d510);
-						}		
+						}
 					}
 				}
 			}
@@ -3048,8 +2990,7 @@ void DirectionalMovementHandler::InitCameraModsCompatibility()
 
 bool DirectionalMovementHandler::IsBehaviorPatchInstalled(RE::TESObjectREFR* a_ref)
 {
-	if (!a_ref)
-	{
+	if (!a_ref) {
 		return false;
 	}
 
@@ -3069,13 +3010,11 @@ bool DirectionalMovementHandler::IsMountedArcheryPatchInstalled(RE::TESObjectREF
 
 void DirectionalMovementHandler::UpdatePlayerPitch()
 {
-	if (_bUpdatePlayerPitch)
-	{
+	if (_bUpdatePlayerPitch) {
 		_bUpdatePlayerPitch = false;
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 		auto thirdPersonState = static_cast<RE::ThirdPersonState*>(RE::PlayerCamera::GetSingleton()->cameraStates[RE::CameraState::kThirdPerson].get());
-		if (playerCharacter && thirdPersonState)
-		{
+		if (playerCharacter && thirdPersonState) {
 			float pitchDelta = playerCharacter->data.angle.x - _desiredPlayerPitch;
 			playerCharacter->data.angle.x -= pitchDelta;
 			thirdPersonState->freeRotation.y -= pitchDelta;

@@ -5,7 +5,7 @@
 /*
 * For modders: Copy this file into your own project if you wish to use this API
 */
-	namespace TDM_API
+namespace TDM_API
 {
 	constexpr const auto TDMPluginName = "TrueDirectionalMovement";
 
@@ -58,7 +58,7 @@
 
 		// Directional movement is enabled, and the player is facing the direction of movement
 		kDirectional,
-		
+
 		// Directional movement is enabled, and the player has a target locked
 		kTargetLock
 	};

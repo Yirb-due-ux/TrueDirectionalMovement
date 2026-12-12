@@ -1,9 +1,9 @@
 #include "Hooks.h"
-#include "Settings.h"
 #include "DirectionalMovementHandler.h"
 #include "Offsets.h"
-#include "Utils.h"
 #include "RayCast.h"
+#include "Settings.h"
+#include "Utils.h"
 
 namespace Hooks
 {
@@ -16,9 +16,9 @@ namespace Hooks
 			kThirdPerson,
 			kMount
 		};
-		
+
 		RotationType rotationType = RotationType::kNone;
-		RE::NiPoint2 rotation { 0.f, 0.f };
+		RE::NiPoint2 rotation{ 0.f, 0.f };
 		bool bPosOffsetSaved = false;
 		RE::NiPoint3 posOffset{ 0.f, 0.f, 0.f };
 		bool bZoomSaved = false;
@@ -66,7 +66,7 @@ namespace Hooks
 			rotationType = RotationType::kNone;
 			return rotation;
 		}
-		
+
 		RE::NiPoint3 ConsumePosOffset()
 		{
 			bPosOffsetSaved = false;
@@ -87,8 +87,8 @@ namespace Hooks
 			a_outPitchZoomOffset = pitchZoomOffset;
 		}
 
-	} 
-	
+	}
+
 	static savedCamera;
 
 	void Install()
@@ -126,31 +126,29 @@ namespace Hooks
 	void MovementHook::ProcessThumbstick(RE::MovementHandler* a_this, RE::ThumbstickEvent* a_event, RE::PlayerControlsData* a_data)
 	{
 		// save the original values
-        RE::NiPoint2 savedMoveInput = a_data->moveInputVec;
+		RE::NiPoint2 savedMoveInput = a_data->moveInputVec;
 
 		// call original function so other plugins can hook this vfunc properly
-        _ProcessThumbstick(a_this, a_event, a_data);
+		_ProcessThumbstick(a_this, a_event, a_data);
 
 		// save new values
 		RE::NiPoint2 newMoveInput = a_data->moveInputVec;
 
 		// restore original values before we do our logic
 		a_data->moveInputVec = savedMoveInput;
-		
+
 		bool bHandled = false;
 		auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
-		if (a_event && directionalMovementHandler->IsFreeCamera() && a_event->IsLeft() && playerCharacter && !playerCharacter->IsOnMount())
-		{
+		if (a_event && directionalMovementHandler->IsFreeCamera() && a_event->IsLeft() && playerCharacter && !playerCharacter->IsOnMount()) {
 			RE::NiPoint2 inputDirection(a_event->xValue, a_event->yValue);
 			bHandled = directionalMovementHandler->ProcessInput(inputDirection, a_data);
 		}
 
-		if (!bHandled)
-		{
+		if (!bHandled) {
 			// if our logic didn't handle the input, return to the values that were set by running the original vfunc
-            a_data->moveInputVec = newMoveInput;
-			
+			a_data->moveInputVec = newMoveInput;
+
 			if (Settings::bThumbstickBounceFix) {
 				directionalMovementHandler->SetLastInputDirection(a_data->moveInputVec);
 			}
@@ -159,27 +157,26 @@ namespace Hooks
 
 	void MovementHook::ProcessButton(RE::MovementHandler* a_this, RE::ButtonEvent* a_event, RE::PlayerControlsData* a_data)
 	{
-        // save the original values
-        RE::NiPoint2 savedMoveInput = a_data->moveInputVec;
-        bool savedAutoMove = a_data->autoMove;
-		
+		// save the original values
+		RE::NiPoint2 savedMoveInput = a_data->moveInputVec;
+		bool savedAutoMove = a_data->autoMove;
+
 		// call original function so other plugins can hook this vfunc properly
-        _ProcessButton(a_this, a_event, a_data);
+		_ProcessButton(a_this, a_event, a_data);
 
 		// save new values
 		RE::NiPoint2 newMoveInput = a_data->moveInputVec;
-        bool newAutoMove = a_data->autoMove;
+		bool newAutoMove = a_data->autoMove;
 
 		// restore original values before we do our logic
 		a_data->moveInputVec = savedMoveInput;
-        a_data->autoMove = savedAutoMove;
-		
+		a_data->autoMove = savedAutoMove;
+
 		bool bHandled = false;
 		DirectionalMovementHandler* directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
 		auto pressedDirections = &directionalMovementHandler->_pressedDirections;
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
-		if (a_event && directionalMovementHandler->IsFreeCamera() && playerCharacter && !playerCharacter->IsOnMount())
-		{
+		if (a_event && directionalMovementHandler->IsFreeCamera() && playerCharacter && !playerCharacter->IsOnMount()) {
 			auto& userEvent = a_event->QUserEvent();
 			auto userEvents = RE::UserEvents::GetSingleton();
 
@@ -201,8 +198,7 @@ namespace Hooks
 				bRelevant = true;
 			}
 
-			if (bRelevant)
-			{	
+			if (bRelevant) {
 				if (pressedDirections->any(DirectionalMovementHandler::Direction::kForward)) {
 					inputDirection.y += 1.f;
 				}
@@ -211,7 +207,7 @@ namespace Hooks
 				}
 				if (pressedDirections->any(DirectionalMovementHandler::Direction::kRight)) {
 					inputDirection.x += 1.f;
-				} 
+				}
 				if (pressedDirections->any(DirectionalMovementHandler::Direction::kLeft)) {
 					inputDirection.x -= 1.f;
 				}
@@ -220,12 +216,11 @@ namespace Hooks
 			}
 		}
 
-		if (!bHandled)
-		{
-            // if our logic didn't handle the input, return to the values that were set by running the original vfunc
-            a_data->moveInputVec = newMoveInput;
-            a_data->autoMove = newAutoMove;
-			
+		if (!bHandled) {
+			// if our logic didn't handle the input, return to the values that were set by running the original vfunc
+			a_data->moveInputVec = newMoveInput;
+			a_data->autoMove = newAutoMove;
+
 			*pressedDirections = DirectionalMovementHandler::Direction::kInvalid;
 			if (Settings::bThumbstickBounceFix) {
 				directionalMovementHandler->SetLastInputDirection(a_data->moveInputVec);
@@ -237,7 +232,7 @@ namespace Hooks
 	{
 		_ProcessInput(a_this, a_rawX, a_rawY, a_deadzoneMin, a_deadzoneMax, a_outX, a_outY);
 
-		if (!Settings::bOverrideControllerDeadzone) {			
+		if (!Settings::bOverrideControllerDeadzone) {
 			return;
 		}
 
@@ -323,7 +318,6 @@ namespace Hooks
 		relaxedThumbstickGesture.Reset();
 	}
 
-
 	static void SwitchTargetFromThumbstick(DirectionalMovementHandler* a_handler, const RE::NiPoint2& a_input)
 	{
 		float absX = fabs(a_input.x);
@@ -350,11 +344,9 @@ namespace Hooks
 	void LookHook::ProcessThumbstick(RE::LookHandler* a_this, RE::ThumbstickEvent* a_event, RE::PlayerControlsData* a_data)
 	{
 		auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
-		if (a_event && a_event->IsRight() && directionalMovementHandler->HasTargetLocked() && !directionalMovementHandler->ShouldFaceCrosshair()) 
-		{
+		if (a_event && a_event->IsRight() && directionalMovementHandler->HasTargetLocked() && !directionalMovementHandler->ShouldFaceCrosshair()) {
 			// switch target with thumbstick movement
-			if (Settings::bTargetLockUseRightThumbstick && Settings::uTargetLockMode == TargetLockMode::kLocked)
-			{
+			if (Settings::bTargetLockUseRightThumbstick && Settings::uTargetLockMode == TargetLockMode::kLocked) {
 				float absX = fabs(a_event->xValue);
 				float absY = fabs(a_event->yValue);
 
@@ -437,9 +429,7 @@ namespace Hooks
 				}
 				return;
 			}
-		}
-		else
-		{
+		} else {
 			relaxedThumbstickGesture.Reset();
 			bTargetRecentlySwitched = false;
 			if (Settings::bCameraHeadtracking && Settings::fCameraHeadtrackingDuration > 0.f) {
@@ -447,7 +437,7 @@ namespace Hooks
 			}
 
 			if (directionalMovementHandler->IsCameraResetting()) {
-				return; // ensure lock camera movement during camera reset
+				return;  // ensure lock camera movement during camera reset
 			}
 
 			if (Settings::uAdjustCameraYawDuringMovement > CameraAdjustMode::kDisable && Settings::fCameraAutoAdjustDelay > 0.f) {
@@ -461,11 +451,9 @@ namespace Hooks
 	void LookHook::ProcessMouseMove(RE::LookHandler* a_this, RE::MouseMoveEvent* a_event, RE::PlayerControlsData* a_data)
 	{
 		auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
-		if (a_event && directionalMovementHandler->HasTargetLocked() && !directionalMovementHandler->ShouldFaceCrosshair())
-		{
+		if (a_event && directionalMovementHandler->HasTargetLocked() && !directionalMovementHandler->ShouldFaceCrosshair()) {
 			// switch target with mouse movement
-			if (Settings::bTargetLockUseMouse && Settings::uTargetLockMode == TargetLockMode::kLocked)
-			{
+			if (Settings::bTargetLockUseMouse && Settings::uTargetLockMode == TargetLockMode::kLocked) {
 				int32_t absX = abs(a_event->mouseInputX);
 				int32_t absY = abs(a_event->mouseInputY);
 
@@ -499,9 +487,7 @@ namespace Hooks
 			NotifyManualCameraInput(directionalMovementHandler);
 			_ProcessMouseMove(a_this, a_event, a_data);
 			return;
-		}
-		else
-		{
+		} else {
 			relaxedThumbstickGesture.Reset();
 			bTargetRecentlySwitched = false;
 			if (Settings::bCameraHeadtracking && Settings::fCameraHeadtrackingDuration > 0.f) {
@@ -529,8 +515,7 @@ namespace Hooks
 			auto& userEvent = a_event->QUserEvent();
 			auto userEvents = RE::UserEvents::GetSingleton();
 
-			if (userEvent == userEvents->togglePOV)
-			{
+			if (userEvent == userEvents->togglePOV) {
 				auto ui = RE::UI::GetSingleton();
 				auto controlMap = RE::ControlMap::GetSingleton();
 				if (!ui->GameIsPaused() && controlMap->IsMovementControlsEnabled()) {
@@ -556,7 +541,7 @@ namespace Hooks
 							}
 
 							return;
-						} else { // held duration longer than the threshold from settings
+						} else {  // held duration longer than the threshold from settings
 							if (bInTargetLockWindow) {
 								bInTargetLockWindow = false;
 								a_event->heldDownSecs = 0.f;
@@ -601,20 +586,18 @@ namespace Hooks
 	void FirstPersonStateHook::OnExitState(RE::FirstPersonState* a_this)
 	{
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
-		
-		if (playerCharacter)
-		{
+
+		if (playerCharacter) {
 			savedCamera.SaveYaw(playerCharacter->data.angle.z, SaveCamera::RotationType::kFirstPerson);
 		}
-		
+
 		_OnExitState(a_this);
 	}
 
 	void FirstPersonStateHook::ProcessButton(RE::FirstPersonState* a_this, RE::ButtonEvent* a_event, RE::PlayerControlsData* a_data)
 	{
 		auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
-		if (a_event && directionalMovementHandler->HasTargetLocked() && Settings::bTargetLockUseScrollWheel)
-		{
+		if (a_event && directionalMovementHandler->HasTargetLocked() && Settings::bTargetLockUseScrollWheel) {
 			auto& userEvent = a_event->QUserEvent();
 			auto userEvents = RE::UserEvents::GetSingleton();
 
@@ -658,7 +641,7 @@ namespace Hooks
 			RE::Actor* cameraTarget = nullptr;
 			cameraTarget = static_cast<RE::PlayerCamera*>(a_this->camera)->cameraTarget.get().get();
 			auto playerCharacter = RE::PlayerCharacter::GetSingleton();
-			
+
 			RE::NiPoint2 rot;
 			rot.x = playerCharacter->data.angle.z + a_this->freeRotation.x;
 			rot.y = playerCharacter->data.angle.x + a_this->freeRotation.y;
@@ -676,8 +659,7 @@ namespace Hooks
 
 		//directionalMovementHandler->Update();
 
-		if (directionalMovementHandler->IsFreeCamera())
-		{
+		if (directionalMovementHandler->IsFreeCamera()) {
 			RE::Actor* cameraTarget = nullptr;
 			cameraTarget = static_cast<RE::PlayerCamera*>(a_this->camera)->cameraTarget.get().get();
 
@@ -753,8 +735,7 @@ namespace Hooks
 			}
 		}
 
-		if (a_event && BSInputDeviceManager_IsUsingGamepad(RE::BSInputDeviceManager::GetSingleton()) ? Settings::bTargetLockUsePOVSwitchGamepad : Settings::bTargetLockUsePOVSwitchKeyboard)
-		{
+		if (a_event && BSInputDeviceManager_IsUsingGamepad(RE::BSInputDeviceManager::GetSingleton()) ? Settings::bTargetLockUsePOVSwitchGamepad : Settings::bTargetLockUsePOVSwitchKeyboard) {
 			auto& userEvent = a_event->QUserEvent();
 			auto userEvents = RE::UserEvents::GetSingleton();
 
@@ -766,7 +747,7 @@ namespace Hooks
 
 		_ProcessButton(a_this, a_event, a_data);
 	}
-	
+
 	void HorseCameraStateHook::OnEnterState(RE::HorseCameraState* a_this)
 	{
 		_OnEnterState(a_this);
@@ -783,7 +764,7 @@ namespace Hooks
 				if (rotationType == SaveCamera::RotationType::kThirdPerson) {
 					playerCharacter->data.angle.x = -rot.y;
 				}
-				
+
 				a_this->freeRotation.x = NormalAbsoluteAngle(rot.x - horse->data.angle.z);
 			}
 
@@ -878,7 +859,7 @@ namespace Hooks
 		_ProcessButton(a_this, a_event, a_data);
 	}
 
-// DragonCameraStateHook implementation is identical to HorseCameraStateHook
+	// DragonCameraStateHook implementation is identical to HorseCameraStateHook
 	void DragonCameraStateHook::OnEnterState(RE::DragonCameraState* a_this)
 	{
 		_OnEnterState(a_this);
@@ -895,7 +876,7 @@ namespace Hooks
 				if (rotationType == SaveCamera::RotationType::kThirdPerson) {
 					playerCharacter->data.angle.x = -rot.y;
 				}
-				
+
 				a_this->freeRotation.x = NormalAbsoluteAngle(rot.x - dragon->data.angle.z);
 			}
 
@@ -911,7 +892,6 @@ namespace Hooks
 		}
 	}
 
-	
 	void DragonCameraStateHook::OnExitState(RE::DragonCameraState* a_this)
 	{
 		if (DirectionalMovementHandler::GetSingleton()->GetFreeCameraEnabled()) {
@@ -924,7 +904,7 @@ namespace Hooks
 
 	void DragonCameraStateHook::UpdateRotation(RE::DragonCameraState* a_this)
 	{
-		if (APIs::IDRC  && APIs::IDRC->GetDragon()) {
+		if (APIs::IDRC && APIs::IDRC->GetDragon()) {
 			_UpdateRotation(a_this);
 			return;
 		}
@@ -1001,7 +981,7 @@ namespace Hooks
 		if (DirectionalMovementHandler::GetSingleton()->IsFreeCamera()) {
 			savedCamera.rotationType = SaveCamera::RotationType::kNone;
 		}
-		
+
 		_OnEnterState(a_this);
 	}
 
@@ -1025,16 +1005,14 @@ namespace Hooks
 
 	void PlayerCameraTransitionStateHook::OnEnterState(RE::PlayerCameraTransitionState* a_this)
 	{
-		if ((a_this->transitionFrom->id == RE::CameraStates::kMount || a_this->transitionFrom->id == RE::CameraStates::kDragon)
-			 && a_this->transitionTo->id == RE::CameraStates::kThirdPerson) {
+		if ((a_this->transitionFrom->id == RE::CameraStates::kMount || a_this->transitionFrom->id == RE::CameraStates::kDragon) && a_this->transitionTo->id == RE::CameraStates::kThirdPerson) {
 			if (savedCamera.rotationType == SaveCamera::RotationType::kMount) {
 				auto thirdPersonState = static_cast<RE::ThirdPersonState*>(a_this->transitionTo);
 				auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 				thirdPersonState->freeRotation.x = savedCamera.ConsumeYaw();
 				playerCharacter->data.angle.x = -savedCamera.ConsumePitch();
 			}
-		} else if ((a_this->transitionFrom->id == RE::CameraStates::kMount || a_this->transitionFrom->id == RE::CameraStates::kDragon)
-			 && a_this->transitionTo->id == RE::CameraStates::kFirstPerson) {
+		} else if ((a_this->transitionFrom->id == RE::CameraStates::kMount || a_this->transitionFrom->id == RE::CameraStates::kDragon) && a_this->transitionTo->id == RE::CameraStates::kFirstPerson) {
 			if (savedCamera.rotationType == SaveCamera::RotationType::kMount) {
 				auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 				playerCharacter->data.angle.x = -savedCamera.ConsumePitch();
@@ -1091,7 +1069,7 @@ namespace Hooks
 
 						if (aimType == TargetLockProjectileAimType::kPredict) {
 							// predict only at the start (desiredTarget not yet set), then let the projectile go unchanged in next updates
-							
+
 							if (desiredTarget) {
 								RE::NiPoint3 targetPos = targetPoint->world.translate;
 								RE::NiPoint3 targetVelocity;
@@ -1137,7 +1115,6 @@ namespace Hooks
 						}
 					}
 
-					
 					if (aimType == TargetLockProjectileAimType::kHoming) {
 						// homing
 						auto targetPoint = directionalMovementHandler->GetProjectileTargetPoint(a_this->GetHandle());
@@ -1205,8 +1182,8 @@ namespace Hooks
 		if (shooter.native_handle() == 0x100000) {
 			auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
 			if (directionalMovementHandler->HasTargetLocked() &&
-					desiredTarget.native_handle() == 0 &&                                          // the chained projectiles from spells like chain lightning will have the desiredTarget  
-					Settings::uTargetLockMissileAimType != TargetLockProjectileAimType::kFreeAim) {        // handle variable filled by the aim support feature, the parent one doesn't yet.
+				desiredTarget.native_handle() == 0 &&                                            // the chained projectiles from spells like chain lightning will have the desiredTarget
+				Settings::uTargetLockMissileAimType != TargetLockProjectileAimType::kFreeAim) {  // handle variable filled by the aim support feature, the parent one doesn't yet.
 				auto beamProjectile = skyrim_cast<RE::BeamProjectile*>(a_this);
 				auto target = directionalMovementHandler->GetTarget();
 				auto targetPoint = directionalMovementHandler->GetTargetPoint();
@@ -1250,8 +1227,7 @@ namespace Hooks
 			auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
 			if (!directionalMovementHandler->HasTargetLocked() && directionalMovementHandler->GetCurrentlyMountedAiming()) {
 				auto playerCamera = RE::PlayerCamera::GetSingleton();
-				if (playerCamera->currentState 
-					&& (playerCamera->currentState->id == RE::CameraState::kMount || playerCamera->currentState->id == RE::CameraState::kDragon)) {
+				if (playerCamera->currentState && (playerCamera->currentState->id == RE::CameraState::kMount || playerCamera->currentState->id == RE::CameraState::kDragon)) {
 					constexpr RE::NiPoint3 forwardVector{ 0.f, 1.f, 0.f };
 					constexpr RE::NiPoint3 upVector{ 0.f, 0.f, 1.f };
 					RE::NiQuaternion cameraRotation;
@@ -1310,7 +1286,7 @@ namespace Hooks
 					}
 
 					//bool bHit = collector.doesHitExist;
-									
+
 					RE::NiPoint3 direction = hitPos - a_this->data.location;
 					direction.Unitize();
 
@@ -1358,12 +1334,12 @@ namespace Hooks
 	{
 		auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
 		auto previousAimAngle = directionalMovementHandler->GetCurrentHorseAimAngle();
-		directionalMovementHandler->SetCurrentHorseAimAngle(0.f); // the horse aim function only gets called when you're actually aiming on a horse, so we have to reset here to detect when you stop aiming
+		directionalMovementHandler->SetCurrentHorseAimAngle(0.f);  // the horse aim function only gets called when you're actually aiming on a horse, so we have to reset here to detect when you stop aiming
 		directionalMovementHandler->SetCurrentlyMountedAiming(false);
 
 		_UpdateAnimation(a_this, a_delta);
 
-		auto updatedAimAngle = directionalMovementHandler->GetCurrentHorseAimAngle(); // if we were aiming, it will be updated by now
+		auto updatedAimAngle = directionalMovementHandler->GetCurrentHorseAimAngle();  // if we were aiming, it will be updated by now
 
 		if (updatedAimAngle != previousAimAngle) {
 			directionalMovementHandler->SetPreviousHorseAimAngle(previousAimAngle);
@@ -1373,7 +1349,7 @@ namespace Hooks
 		directionalMovementHandler->UpdateLeaning(a_this, a_delta);
 	}
 
-    void PlayerCharacterHook::Update(RE::Actor* a_this, float a_delta)
+	void PlayerCharacterHook::Update(RE::Actor* a_this, float a_delta)
 	{
 		_Update(a_this, a_delta);
 
@@ -1391,7 +1367,7 @@ namespace Hooks
 		}
 	}
 
-    void PlayerCharacterHook::ProcessTracking(RE::Actor* a_this, float a_delta, RE::NiAVObject* a_obj3D)
+	void PlayerCharacterHook::ProcessTracking(RE::Actor* a_this, float a_delta, RE::NiAVObject* a_obj3D)
 	{
 		using HeadTrackType = RE::HighProcessData::HEAD_TRACK_TYPE;
 		// Handle TDM headtracking stuff that needs to be done before calling the original
@@ -1401,19 +1377,17 @@ namespace Hooks
 
 		bool bBehaviorPatchInstalled = DirectionalMovementHandler::IsBehaviorPatchInstalled(a_this);
 
-		if (bBehaviorPatchInstalled)
-		{
+		if (bBehaviorPatchInstalled) {
 			// for good measure
 			a_this->SetGraphVariableBool("IsNPC", false);
 		}
 
-		if (directionalMovementHandler->IFPV_IsFirstPerson() || directionalMovementHandler->ImprovedCamera_IsFirstPerson())
-		{
+		if (directionalMovementHandler->IFPV_IsFirstPerson() || directionalMovementHandler->ImprovedCamera_IsFirstPerson()) {
 			actorState->actorState2.headTracking = false;
 			a_this->SetGraphVariableBool("IsNPC", false);
 			return _ProcessTracking(a_this, a_delta, a_obj3D);
 		}
-		
+
 		bool bIsHeadtrackingEnabled = Settings::bHeadtracking && !directionalMovementHandler->GetForceDisableHeadtracking();
 		bool bIsBlocking = false;
 		bool bIsSprinting = false;
@@ -1425,8 +1399,8 @@ namespace Hooks
 				a_this->SetGraphVariableBool("IsNPC", true);
 			}
 
-			a_this->SetGraphVariableBool("bHeadTrackSpine", Settings::bHeadtrackSpine ? true : false);			
-			
+			a_this->SetGraphVariableBool("bHeadTrackSpine", Settings::bHeadtrackSpine ? true : false);
+
 			// expire dialogue headtrack if timer is up
 			if (currentProcess->high && currentProcess->high->headTracked[HeadTrackType::kCombat]) {
 				if (directionalMovementHandler->GetDialogueHeadtrackTimer() <= 0.f) {
@@ -1521,11 +1495,10 @@ namespace Hooks
 			a_this->GetActorRuntimeData().boolBits.none(RE::Actor::BOOL_BITS::kHasSceneExtra)) {
 			// try camera headtracking
 			auto highProcess = currentProcess->high;
-			if (highProcess && 
+			if (highProcess &&
 				actorState->actorState1.meleeAttackState == RE::ATTACK_STATE_ENUM::kNone &&
 				actorState->actorState1.sitSleepState != RE::SIT_SLEEP_STATE::kIsSleeping &&
-				!highProcess->headTracked[HeadTrackType::kScript] && !highProcess->headTracked[HeadTrackType::kCombat] && !highProcess->headTracked[HeadTrackType::kDialogue] && !highProcess->headTracked[HeadTrackType::kProcedure])
-			{
+				!highProcess->headTracked[HeadTrackType::kScript] && !highProcess->headTracked[HeadTrackType::kCombat] && !highProcess->headTracked[HeadTrackType::kDialogue] && !highProcess->headTracked[HeadTrackType::kProcedure]) {
 				if (!bBehaviorPatchInstalled) {
 					actorState->actorState2.headTracking = true;
 					a_this->SetGraphVariableBool("IsNPC", true);
@@ -1549,7 +1522,7 @@ namespace Hooks
 	{
 		//auto actor = SKSE::stl::adjust_pointer<RE::Actor>(a_actorState, -0xB8);
 		auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
-		
+
 		bool bIsAIDriven = directionalMovementHandler->IsPlayerAIDriven();
 		if (!bIsAIDriven) {
 			a_angle.z -= DirectionalMovementHandler::GetSingleton()->GetYawDelta();
@@ -1561,7 +1534,7 @@ namespace Hooks
 	void PlayerCharacterHook::GetAngle(RE::ActorState* a_this, RE::NiPoint3& a_angle)
 	{
 		_GetAngle(a_this, a_angle);
-		
+
 		ApplyYawDelta(a_this, a_angle);
 	}
 
@@ -1583,7 +1556,7 @@ namespace Hooks
 			bool bAutoMove = playerControls->data.autoMove;
 
 			auto actorState = actor->AsActorState();
-			
+
 			bool bIsSyncSprintState = Actor_IsSyncSprintState(actor);
 			bool bIsSprintingRunningOrBlocking = actorState->actorState1.sprinting == true || actor->IsRunning() || actor->IsBlocking();
 			bool bUnk1 = Actor_CanSprint_CheckCharacterControllerValues(actor);
@@ -1595,7 +1568,7 @@ namespace Hooks
 			bool bIsSprinting = a_this->GetPlayerRuntimeData().playerFlags.isSprinting;
 
 			// added
-			
+
 			bool bHasMovementInput = playerControls->data.prevMoveVec.x != 0.f || playerControls->data.prevMoveVec.y != 0.f;
 			//bool bIsAttacking = directionalMovementHandler->GetAttackState() != DirectionalMovementHandler::AttackState::kNone;
 			bool bIsDodging = directionalMovementHandler->IsDodging();
@@ -1603,9 +1576,8 @@ namespace Hooks
 			//a_this->GetGraphVariableInt("iState", iState);
 			//bool bIsCasting = iState == 10;
 			bool bFreeCamTargetLocked = directionalMovementHandler->HasTargetLocked() && directionalMovementHandler->IsFreeCamera();
-			
-			if (bMounted)
-			{
+
+			if (bMounted) {
 				bIsPreviousMoveInputForward = bHasMovementInput;
 				bIsNotStrafing = bHasMovementInput;
 			}
@@ -1617,8 +1589,7 @@ namespace Hooks
 				!bIsOverEncumbered &&
 				bUnk2 &&
 				bIsStaminaNotZero &&
-				bSpecific)
-			{
+				bSpecific) {
 				bShouldBeSprinting = true;
 			} else {
 				bShouldBeSprinting = false;
@@ -1644,7 +1615,7 @@ namespace Hooks
 	void AIProcess_SetRotationSpeedZHook::AIProcess_SetRotationSpeedZ1(RE::AIProcess* a_this, float a_rotationSpeed)
 	{
 		if (a_this == RE::PlayerCharacter::GetSingleton()->GetActorRuntimeData().currentProcess && DirectionalMovementHandler::GetSingleton()->IsFreeCamera()) {
-			return; // skip because we're setting it elsewhere and it'd overwrite to 0
+			return;  // skip because we're setting it elsewhere and it'd overwrite to 0
 		}
 		return _AIProcess_SetRotationSpeedZ1(a_this, a_rotationSpeed);
 	}
@@ -1652,7 +1623,7 @@ namespace Hooks
 	void AIProcess_SetRotationSpeedZHook::AIProcess_SetRotationSpeedZ2(RE::AIProcess* a_this, float a_rotationSpeed)
 	{
 		if (a_this == RE::PlayerCharacter::GetSingleton()->GetActorRuntimeData().currentProcess && DirectionalMovementHandler::GetSingleton()->IsFreeCamera()) {
-			return; // skip because we're setting it elsewhere and it'd overwrite to 0
+			return;  // skip because we're setting it elsewhere and it'd overwrite to 0
 		}
 		return _AIProcess_SetRotationSpeedZ2(a_this, a_rotationSpeed);
 	}
@@ -1660,7 +1631,7 @@ namespace Hooks
 	void AIProcess_SetRotationSpeedZHook::AIProcess_SetRotationSpeedZ3(RE::AIProcess* a_this, float a_rotationSpeed)
 	{
 		if (a_this == RE::PlayerCharacter::GetSingleton()->GetActorRuntimeData().currentProcess && DirectionalMovementHandler::GetSingleton()->IsFreeCamera()) {
-			return; // skip because we're setting it elsewhere and it'd overwrite to 0
+			return;  // skip because we're setting it elsewhere and it'd overwrite to 0
 		}
 		return _AIProcess_SetRotationSpeedZ3(a_this, a_rotationSpeed);
 	}
@@ -1726,7 +1697,7 @@ namespace Hooks
 	}
 
 	void HeadtrackingHook::SetHeadtrackTarget0(RE::AIProcess* a_this, RE::Actor* a_target)
-	{	
+	{
 		// Skip for player so we don't get random headtracking targets
 		if (Settings::bHeadtracking && !DirectionalMovementHandler::GetSingleton()->GetForceDisableHeadtracking() && a_this == RE::PlayerCharacter::GetSingleton()->GetActorRuntimeData().currentProcess) {
 			_SetHeadtrackTarget0(a_this, nullptr);
@@ -1823,7 +1794,7 @@ namespace Hooks
 
 		auto& currentCameraState = RE::PlayerCamera::GetSingleton()->currentState;
 		auto bIsInFurnitureState = currentCameraState && currentCameraState->id == RE::CameraState::kFurniture;
-		
+
 		if (bResult || bIsInFurnitureState) {
 			ApplyCameraMovement();
 		}
@@ -1868,11 +1839,10 @@ namespace Hooks
 
 	void NukeSetIsNPCHook::SetBool(RE::IAnimationGraphManagerHolder* a_this, RE::BSFixedString* a_variableName, bool a_value)
 	{
-		if (a_variableName && a_variableName->c_str() == "IsNPC"sv)
-		{
+		if (a_variableName && a_variableName->c_str() == "IsNPC"sv) {
 			auto ref = static_cast<RE::TESObjectREFR*>(a_this);
 			auto formID = ref->formID;
-			if (formID == 0x14 && DirectionalMovementHandler::IsBehaviorPatchInstalled(ref)) // player
+			if (formID == 0x14 && DirectionalMovementHandler::IsBehaviorPatchInstalled(ref))  // player
 			{
 				DirectionalMovementHandler::GetSingleton()->SetPlayerIsNPC(a_value);
 				a_value = false;
@@ -1904,8 +1874,7 @@ namespace Hooks
 
 	void PlayerCameraHook::SetCameraState(RE::TESCamera* a_this, RE::TESCameraState* a_newState)
 	{
-		if (a_this->currentState)
-		{
+		if (a_this->currentState) {
 			auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
 			directionalMovementHandler->SetCameraStateBeforeTween(a_this->currentState->id);
 		}
@@ -1925,8 +1894,7 @@ namespace Hooks
 	{
 		auto directionalMovementHandler = DirectionalMovementHandler::GetSingleton();
 		float* ret = nullptr;
-		if (directionalMovementHandler->HasTargetLocked() && directionalMovementHandler->GetTarget())
-		{
+		if (directionalMovementHandler->HasTargetLocked() && directionalMovementHandler->GetTarget()) {
 			auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 			auto target = directionalMovementHandler->GetTarget();
 			RE::NiPoint2 playerPos;
@@ -1948,7 +1916,7 @@ namespace Hooks
 		} else {
 			ret = _GetHorseCameraFreeRotationYaw(a_this);
 		}
-		
+
 		directionalMovementHandler->SetCurrentlyMountedAiming(true);
 		directionalMovementHandler->SetCurrentHorseAimAngle(*ret);
 
@@ -1963,7 +1931,7 @@ namespace Hooks
 	}*/
 
 	void HorseAimHook::Func(RE::PlayerCamera* a_this)
-	{	
+	{
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 		if (DirectionalMovementHandler::GetSingleton()->HasTargetLocked() && playerCharacter && playerCharacter->IsOnMount()) {
 			return;

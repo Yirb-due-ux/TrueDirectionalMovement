@@ -1,11 +1,11 @@
+#include "API/APIManager.h"
 #include "DirectionalMovementHandler.h"
 #include "Events.h"
 #include "Hooks.h"
 #include "ModAPI.h"
 #include "Papyrus.h"
-#include "Settings.h"
 #include "Raycast.h"
-#include "API/APIManager.h"
+#include "Settings.h"
 
 void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 {
@@ -15,7 +15,7 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 		APIs::RequestAPIs();
 		Events::SinkEventHandlers();
 		Settings::Initialize();
-		Settings::ReadSettings();		
+		Settings::ReadSettings();
 		DirectionalMovementHandler::GetSingleton()->InitCameraModsCompatibility();
 		DirectionalMovementHandler::GetSingleton()->Initialize();
 		break;
@@ -104,7 +104,9 @@ extern "C" DLLEXPORT constinit auto SKSEPlugin_Version = []() {
 extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 {
 #ifndef NDEBUG
-	while (!IsDebuggerPresent()) { Sleep(100); }
+	while (!IsDebuggerPresent()) {
+		Sleep(100);
+	}
 #endif
 	REL::Module::reset();  // Clib-NG bug workaround
 

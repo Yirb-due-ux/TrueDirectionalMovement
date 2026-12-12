@@ -91,7 +91,7 @@ namespace Hooks
 		static void OnEnterState(RE::FirstPersonState* a_this);
 		static void OnExitState(RE::FirstPersonState* a_this);
 		static void ProcessButton(RE::FirstPersonState* a_this, RE::ButtonEvent* a_event, RE::PlayerControlsData* a_data);
-		
+
 		static inline REL::Relocation<decltype(OnEnterState)> _OnEnterState;
 		static inline REL::Relocation<decltype(OnExitState)> _OnExitState;
 		static inline REL::Relocation<decltype(ProcessButton)> _ProcessButton;
@@ -110,7 +110,8 @@ namespace Hooks
 			auto vtblShift = REL::Module::IsAtLeast(SKSE::RUNTIME_SSE_1_7_99) ? 2 : 0;
 			_ProcessButton = PlayerInputHandlerVtbl.write_vfunc(0x4 + vtblShift, ProcessButton);
 		}
-	private:		
+
+	private:
 		static void OnEnterState(RE::ThirdPersonState* a_this);
 		static void OnExitState(RE::ThirdPersonState* a_this);
 		static void SetFreeRotationMode(RE::ThirdPersonState* a_this, bool a_weaponSheathed);
@@ -141,7 +142,7 @@ namespace Hooks
 		static void OnEnterState(RE::HorseCameraState* a_this);
 		static void OnExitState(RE::HorseCameraState* a_this);
 		static void UpdateRotation(RE::HorseCameraState* a_this);
-		static void HandleLookInput(RE::HorseCameraState* a_this, const RE::NiPoint2& a_input); 
+		static void HandleLookInput(RE::HorseCameraState* a_this, const RE::NiPoint2& a_input);
 		static void ProcessButton(RE::HorseCameraState* a_this, RE::ButtonEvent* a_event, RE::PlayerControlsData* a_data);
 
 		static inline REL::Relocation<decltype(OnEnterState)> _OnEnterState;
@@ -170,7 +171,7 @@ namespace Hooks
 		static void OnEnterState(RE::DragonCameraState* a_this);
 		static void OnExitState(RE::DragonCameraState* a_this);
 		static void UpdateRotation(RE::DragonCameraState* a_this);
-		static void HandleLookInput(RE::DragonCameraState* a_this, const RE::NiPoint2& a_input); 
+		static void HandleLookInput(RE::DragonCameraState* a_this, const RE::NiPoint2& a_input);
 		static void ProcessButton(RE::DragonCameraState* a_this, RE::ButtonEvent* a_event, RE::PlayerControlsData* a_data);
 
 		static inline REL::Relocation<decltype(OnEnterState)> _OnEnterState;
@@ -236,6 +237,7 @@ namespace Hooks
 			REL::Relocation<std::uintptr_t> MovementHandlerAgentPlayerControls_IMovementHandlerAgentVtbl{ RE::VTABLE_MovementHandlerAgentPlayerControls[1] };  // 166ABA0
 			_Func1 = MovementHandlerAgentPlayerControls_IMovementHandlerAgentVtbl.write_vfunc(0x2, Func1);
 		}
+
 	private:
 		static void Func1(void* a1, void* a2);
 
@@ -247,10 +249,10 @@ namespace Hooks
 	public:
 		static void Hook()
 		{
-			REL::Relocation<std::uintptr_t> ProjectileVtbl{ RE::VTABLE_Projectile[0] };				// 167C888
-			REL::Relocation<std::uintptr_t> ArrowProjectileVtbl{ RE::VTABLE_ArrowProjectile[0] };			// 1676318
-			REL::Relocation<std::uintptr_t> MissileProjectileVtbl{ RE::VTABLE_MissileProjectile[0] };		// 167AE78
-			REL::Relocation<std::uintptr_t> BeamProjectileVtbl{ RE::VTABLE_BeamProjectile[0] };          // 1677660
+			REL::Relocation<std::uintptr_t> ProjectileVtbl{ RE::VTABLE_Projectile[0] };                // 167C888
+			REL::Relocation<std::uintptr_t> ArrowProjectileVtbl{ RE::VTABLE_ArrowProjectile[0] };      // 1676318
+			REL::Relocation<std::uintptr_t> MissileProjectileVtbl{ RE::VTABLE_MissileProjectile[0] };  // 167AE78
+			REL::Relocation<std::uintptr_t> BeamProjectileVtbl{ RE::VTABLE_BeamProjectile[0] };        // 1677660
 			_GetLinearVelocityProjectile = ProjectileVtbl.write_vfunc(0x86, GetLinearVelocityProjectile);
 			_GetLinearVelocityArrow = ArrowProjectileVtbl.write_vfunc(0x86, GetLinearVelocityArrow);
 			_GetLinearVelocityMissile = MissileProjectileVtbl.write_vfunc(0x86, GetLinearVelocityMissile);
@@ -261,6 +263,7 @@ namespace Hooks
 			trampoline.write_call<6>(hook.address() + RELOCATION_OFFSET(0x318, 0x6FF), Func183);  // 754B24, 78289F // vfunc call
 			_InitProjectile = trampoline.write_call<5>(hook.address() + RELOCATION_OFFSET(0x3B8, 0x78A), InitProjectile);
 		}
+
 	private:
 		static void ProjectileAimSupport(RE::Projectile* a_this);
 		static void GetLinearVelocityProjectile(RE::Projectile* a_this, RE::NiPoint3& a_outVelocity);
@@ -295,7 +298,7 @@ namespace Hooks
 	public:
 		static void Hook()
 		{
-			REL::Relocation<std::uintptr_t> PlayerCharacterVtbl{ RE::VTABLE_PlayerCharacter[0] };					// 1665E0
+			REL::Relocation<std::uintptr_t> PlayerCharacterVtbl{ RE::VTABLE_PlayerCharacter[0] };  // 1665E0
 			_UpdateAnimation = PlayerCharacterVtbl.write_vfunc(0x7D, UpdateAnimation);
 			_Update = PlayerCharacterVtbl.write_vfunc(0xAD, Update);
 			_ProcessTracking = PlayerCharacterVtbl.write_vfunc(0x122, ProcessTracking);
@@ -312,7 +315,7 @@ namespace Hooks
 		static void UpdateAnimation(RE::Actor* a_this, float a_delta);
 		static void Update(RE::Actor* a_this, float a_delta);
 		static void ProcessTracking(RE::Actor* a_this, float a_delta, RE::NiAVObject* a_obj3D);
-		static void GetAngle(RE::ActorState* a_this, RE::NiPoint3 &a_angle);
+		static void GetAngle(RE::ActorState* a_this, RE::NiPoint3& a_angle);
 		static void UpdateSprintState(RE::PlayerCharacter* a_this);
 
 		static inline REL::Relocation<decltype(UpdateAnimation)> _UpdateAnimation;
@@ -330,7 +333,7 @@ namespace Hooks
 			REL::Relocation<std::uintptr_t> PlayerControlsVtbl{ RE::VTABLE_PlayerControls[0] };  // 166E838
 			_Handle = PlayerControlsVtbl.write_vfunc(0x1, Handle);
 
-			auto& trampoline = SKSE::GetTrampoline();			
+			auto& trampoline = SKSE::GetTrampoline();
 			REL::Relocation<uintptr_t> hook{ RELOCATION_ID(41288, 42338) };  // 706AF0, 72E720
 
 			_CheckIsInSyncAnim = trampoline.write_call<5>(hook.address() + RELOCATION_OFFSET1799(0xD8, 0x153, 0x14A), CheckIsInSyncAnim);
@@ -349,7 +352,6 @@ namespace Hooks
 		static inline REL::Relocation<decltype(CheckIsInSyncAnim)> _CheckIsInSyncAnim;
 		static inline REL::Relocation<decltype(Check2)> _Check2;
 		static inline REL::Relocation<decltype(Check3)> _Check3;
-
 	};
 
 	class AIProcess_SetRotationSpeedZHook
@@ -386,8 +388,8 @@ namespace Hooks
 			REL::Relocation<uintptr_t> hook3{ RELOCATION_ID(38613, 39644) };  // 664C80, 68C160
 
 			_Actor_SetRotationX = trampoline.write_call<5>(hook1.address() + RELOCATION_OFFSET1799(0x4DC, 0x667, 0x678), Actor_SetRotationX);  // 4EC7DC
-			_Actor_SetRotationZ1 = trampoline.write_call<5>(hook2.address() + RELOCATION_OFFSET(0x9C7, 0xA87), Actor_SetRotationZ1);  // 5D91B7
-			_Actor_SetRotationZ2 = trampoline.write_call<5>(hook3.address() + RELOCATION_OFFSET(0x59A, 0x5C5), Actor_SetRotationZ2);  // 66521A
+			_Actor_SetRotationZ1 = trampoline.write_call<5>(hook2.address() + RELOCATION_OFFSET(0x9C7, 0xA87), Actor_SetRotationZ1);           // 5D91B7
+			_Actor_SetRotationZ2 = trampoline.write_call<5>(hook3.address() + RELOCATION_OFFSET(0x59A, 0x5C5), Actor_SetRotationZ2);           // 66521A
 		}
 
 	private:
@@ -419,13 +421,13 @@ namespace Hooks
 		static void Hook()
 		{
 			auto& trampoline = SKSE::GetTrampoline();
-			REL::Relocation<uintptr_t> hook1{ RELOCATION_ID(36984, 38009) };                                    // 60D300, 635270
-			REL::Relocation<uintptr_t> hook2{ RELOCATION_ID(36376, 37367) };                                    // 5D9BF0, 5FF320
-			REL::Relocation<uintptr_t> hook3{ RELOCATION_ID(36220, 37200) };                                    // 5CFD60, 5F4320
-			REL::Relocation<uintptr_t> hook4{ RELOCATION_ID(36540, 37541) };                                    // 5E8070, 60E050
+			REL::Relocation<uintptr_t> hook1{ RELOCATION_ID(36984, 38009) };  // 60D300, 635270
+			REL::Relocation<uintptr_t> hook2{ RELOCATION_ID(36376, 37367) };  // 5D9BF0, 5FF320
+			REL::Relocation<uintptr_t> hook3{ RELOCATION_ID(36220, 37200) };  // 5CFD60, 5F4320
+			REL::Relocation<uintptr_t> hook4{ RELOCATION_ID(36540, 37541) };  // 5E8070, 60E050
 
 			_SetHeadtrackTarget0 = trampoline.write_call<5>(hook1.address() + RELOCATION_OFFSET(0x592, 0x594), SetHeadtrackTarget0);    // 60D892
-			_SetHeadtrackTarget4A = trampoline.write_call<5>(hook2.address() + RELOCATION_OFFSET(0xA3, 0xA3), SetHeadtrackTarget4A);   // 5D9C93
+			_SetHeadtrackTarget4A = trampoline.write_call<5>(hook2.address() + RELOCATION_OFFSET(0xA3, 0xA3), SetHeadtrackTarget4A);    // 5D9C93
 			_SetHeadtrackTarget4B = trampoline.write_call<5>(hook3.address() + RELOCATION_OFFSET(0x45C, 0x470), SetHeadtrackTarget4B);  // 5D01BC
 			_SetHeadtrackTarget4C = trampoline.write_call<5>(hook3.address() + RELOCATION_OFFSET(0x5BF, 0x5D3), SetHeadtrackTarget4C);  // 5D031F
 			_SetHeadtrackTarget4D = trampoline.write_call<5>(hook4.address() + RELOCATION_OFFSET(0x17E, 0x181), SetHeadtrackTarget4D);  // 5E81EE
@@ -468,14 +470,14 @@ namespace Hooks
 		static inline REL::Relocation<decltype(SetInt)> _SetInt;
 	};
 
-	class PlayerCameraHook // to fix Improved Camera breaking player pitch during target lock
+	class PlayerCameraHook  // to fix Improved Camera breaking player pitch during target lock
 	{
 	public:
 		static void Hook()
 		{
 			auto& trampoline = SKSE::GetTrampoline();
-			REL::Relocation<std::uintptr_t> hook1{ RELOCATION_ID(49852, 50784) };                             // 84AB90, 876700
-			REL::Relocation<std::uintptr_t> hook2{ RELOCATION_ID(49883, 50816) };                             // 84BCC0, 877970, EnterTweenMenuState
+			REL::Relocation<std::uintptr_t> hook1{ RELOCATION_ID(49852, 50784) };  // 84AB90, 876700
+			REL::Relocation<std::uintptr_t> hook2{ RELOCATION_ID(49883, 50816) };  // 84BCC0, 877970, EnterTweenMenuState
 
 			_Update = trampoline.write_call<5>(hook1.address() + RELOCATION_OFFSET(0x1A6, 0x1A6), Update);
 			_SetCameraState = trampoline.write_call<5>(hook2.address() + RELOCATION_OFFSET(0x7C, 0x83), SetCameraState);
@@ -502,7 +504,7 @@ namespace Hooks
 
 	private:
 		static void Nullsub();
-		static inline REL::Relocation<decltype(Nullsub)> _Nullsub;		
+		static inline REL::Relocation<decltype(Nullsub)> _Nullsub;
 	};
 
 	class HorseAimHook
@@ -517,7 +519,7 @@ namespace Hooks
 
 			_GetHorseCameraFreeRotationYaw = trampoline.write_call<5>(hook1.address() + RELOCATION_OFFSET1799(0x17A, 0x1B5, 0x1C4), GetHorseCameraFreeRotationYaw);  // 72FC3A
 			//_GetMovementAgentPosition = trampoline.write_call<5>(hook1.address() + 0x22B, GetMovementAgentPosition); // 72FCEB - NPC Z offset after the location is set
-			_Func = trampoline.write_call<5>(hook2.address() + RELOCATION_OFFSET(0x45, 0x45), Func);  // 84F4D5
+			_Func = trampoline.write_call<5>(hook2.address() + RELOCATION_OFFSET(0x45, 0x45), Func);        // 84F4D5
 			_GetYaw = trampoline.write_call<5>(hook3.address() + RELOCATION_OFFSET(0x1C0, 0x1C0), GetYaw);  // 7518A0
 		}
 
@@ -526,7 +528,7 @@ namespace Hooks
 		//static void GetMovementAgentPosition(RE::Actor* a_this, RE::NiPoint3& a_pos);
 		static void Func(RE::PlayerCamera* a_this);
 		static float GetYaw(RE::Actor* a_this);
-		
+
 		static inline REL::Relocation<decltype(GetHorseCameraFreeRotationYaw)> _GetHorseCameraFreeRotationYaw;
 		//static inline REL::Relocation<decltype(GetMovementAgentPosition)> _GetMovementAgentPosition;
 		static inline REL::Relocation<decltype(Func)> _Func;
