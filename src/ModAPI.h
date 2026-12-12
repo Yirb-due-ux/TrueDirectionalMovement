@@ -1,5 +1,5 @@
 #pragma once
-#include "TrueDirectionalMovementAPI.h"
+#include "MovementSprintV6.h"
 
 class DirectionalMovementHandler;
 
@@ -11,8 +11,9 @@ namespace Messaging
 	using InterfaceVersion3 = ::TDM_API::IVTDM3;
 	using InterfaceVersion4 = ::TDM_API::IVTDM4;
 	using InterfaceVersion5 = ::TDM_API::IVTDM5;
+	using InterfaceVersion6 = ::TDM_API::IVTDM6;
 
-	class TDMInterface : public InterfaceVersion5
+	class TDMInterface : public InterfaceVersion6
 	{
 	private:
 		TDMInterface() noexcept;
@@ -53,6 +54,11 @@ namespace Messaging
 		virtual APIResult RequestDisableTargetLock(SKSE::PluginHandle a_modHandle) noexcept override;
 		virtual SKSE::PluginHandle GetDisableTargetLockOwner() const noexcept override;
 		virtual APIResult ReleaseDisableTargetLock(SKSE::PluginHandle a_modHandle) noexcept override;
+
+		bool GetLastMovementSample(TDM_API::MovementSample* a_out) const noexcept override;
+		APIResult RequestSprintPolicy(SKSE::PluginHandle a_owner, const TDM_API::SprintPolicyV1* a_policy) noexcept override;
+		SKSE::PluginHandle GetSprintPolicyOwner() const noexcept override;
+		APIResult ReleaseSprintPolicy(SKSE::PluginHandle a_owner) noexcept override;
 
 		// Internal
 		// Mark directional movement control as required by True Directional Movement for API requests

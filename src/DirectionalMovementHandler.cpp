@@ -1,6 +1,7 @@
 #include "DirectionalMovementHandler.h"
 #include "Events.h"
 #include "Hooks.h"
+#include "MovementExtension.h"
 #include "Offsets.h"
 #include "Settings.h"
 
@@ -999,6 +1000,7 @@ bool DirectionalMovementHandler::ProcessInput(RE::NiPoint2& a_inputDirection, RE
 	float inputLength = normalizedInputDirection.Unitize();
 
 	if (Settings::bThumbstickBounceFix && inputLength < 0.25f && DetectInputAnalogStickBounce()) {
+		MovementExtension::Flag(TDM_API::BounceFiltered);
 		a_playerControlsData->prevMoveVec = a_playerControlsData->moveInputVec;
 		a_playerControlsData->moveInputVec.x = 0.f;
 		a_playerControlsData->moveInputVec.y = 0.f;
@@ -1038,6 +1040,7 @@ bool DirectionalMovementHandler::ProcessInput(RE::NiPoint2& a_inputDirection, RE
 	if ((HasTargetLocked() && !bWantsToSprint) || IsMagnetismActive() || (Settings::uDialogueMode == DialogueMode::kFaceSpeaker && _dialogueSpeaker)) {
 		a_playerControlsData->prevMoveVec = a_playerControlsData->moveInputVec;
 		a_playerControlsData->moveInputVec = cameraRelativeInputDirection;
+		MovementExtension::Flag(TDM_API::DirectionApplied);
 
 		return true;
 	}
@@ -1059,6 +1062,10 @@ bool DirectionalMovementHandler::ProcessInput(RE::NiPoint2& a_inputDirection, RE
 	a_playerControlsData->prevMoveVec = a_playerControlsData->moveInputVec;
 	a_playerControlsData->moveInputVec.x = 0.f;
 	a_playerControlsData->moveInputVec.y = bShouldStop && bPivoting ? 0.01f : inputLength;  // reduce input to almost 0 when trying to move in opposite direction
+	MovementExtension::Flag(TDM_API::DirectionApplied);
+	if (bShouldStop && bPivoting) {
+		MovementExtension::Flag(TDM_API::PivotBrake);
+	}
 
 	return true;
 }

@@ -3,6 +3,7 @@
 #include "Events.h"
 #include "Hooks.h"
 #include "ModAPI.h"
+#include "MovementExtension.h"
 #include "Papyrus.h"
 #include "Raycast.h"
 #include "Settings.h"
@@ -18,6 +19,7 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 		Settings::ReadSettings();
 		DirectionalMovementHandler::GetSingleton()->InitCameraModsCompatibility();
 		DirectionalMovementHandler::GetSingleton()->Initialize();
+		MovementExtension::Ready();
 		break;
 	case SKSE::MessagingInterface::kPostLoad:
 		APIs::RequestAPIs();
@@ -26,10 +28,12 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 		APIs::RequestAPIs();
 		break;
 	case SKSE::MessagingInterface::kPreLoadGame:
+		MovementExtension::Reset(false);
 		DirectionalMovementHandler::GetSingleton()->OnPreLoadGame();
 		break;
 	case SKSE::MessagingInterface::kPostLoadGame:
 	case SKSE::MessagingInterface::kNewGame:
+		MovementExtension::Reset(true);
 		APIs::RequestAPIs();
 		Settings::OnPostLoadGame();
 		DirectionalMovementHandler::Register();
@@ -149,4 +153,15 @@ extern "C" DLLEXPORT void* SKSEAPI RequestPluginAPI(const TDM_API::InterfaceVers
 
 	logger::info("TrueDirectionalMovement::RequestPluginAPI requested the wrong interface version");
 	return nullptr;
+}
+
+// Leave the next upstream RequestPluginAPI ordinal free. Only this fork defines this layout.
+extern "C" DLLEXPORT TDM_API::IVTDM6* SKSEAPI RequestMovementSprintAPI(
+	std::uint32_t a_version, std::uint32_t a_sampleSize, std::uint32_t a_contextSize, std::uint32_t a_policySize) noexcept
+{
+	if (a_version != TDM_API::MovementSprintVersion || a_sampleSize != sizeof(TDM_API::MovementSample))
+		return nullptr;
+	if (a_contextSize != sizeof(TDM_API::SprintContext) || a_policySize != sizeof(TDM_API::SprintPolicyV1))
+		return nullptr;
+	return Messaging::TDMInterface::GetSingleton();
 }

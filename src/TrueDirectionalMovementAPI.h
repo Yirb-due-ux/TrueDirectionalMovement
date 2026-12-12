@@ -46,6 +46,8 @@ namespace TDM_API
 		// You sent a command on a thread that could cause a data race were it to be processed
 		// Do not attempt to manipulate the requested resource if you receive this response
 		BadThread,
+		// An extension received an invalid owner, version, size or callback table.
+		InvalidArgument,
 	};
 
 	enum class DirectionalMovementMode : uint8_t

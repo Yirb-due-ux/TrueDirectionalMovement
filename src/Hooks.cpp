@@ -1,5 +1,6 @@
 #include "Hooks.h"
 #include "DirectionalMovementHandler.h"
+#include "MovementExtension.h"
 #include "Offsets.h"
 #include "RayCast.h"
 #include "Settings.h"
@@ -125,6 +126,9 @@ namespace Hooks
 
 	void MovementHook::ProcessThumbstick(RE::MovementHandler* a_this, RE::ThumbstickEvent* a_event, RE::PlayerControlsData* a_data)
 	{
+		if (a_event && a_event->IsLeft() && a_event->QUserEvent() == RE::UserEvents::GetSingleton()->move) {
+			MovementExtension::Move(*a_event, { a_event->xValue, a_event->yValue });
+		}
 		// save the original values
 		RE::NiPoint2 savedMoveInput = a_data->moveInputVec;
 
@@ -167,6 +171,7 @@ namespace Hooks
 		// save new values
 		RE::NiPoint2 newMoveInput = a_data->moveInputVec;
 		bool newAutoMove = a_data->autoMove;
+		MovementExtension::Key(a_event, newMoveInput);
 
 		// restore original values before we do our logic
 		a_data->moveInputVec = savedMoveInput;
@@ -1558,6 +1563,7 @@ namespace Hooks
 			auto actorState = actor->AsActorState();
 
 			bool bIsSyncSprintState = Actor_IsSyncSprintState(actor);
+			const auto policy = MovementExtension::Before(*a_this, *actor, bIsSyncSprintState);
 			bool bIsSprintingRunningOrBlocking = actorState->actorState1.sprinting == true || actor->IsRunning() || actor->IsBlocking();
 			bool bUnk1 = Actor_CanSprint_CheckCharacterControllerValues(actor);
 			bool bIsOverEncumbered = actor->IsOverEncumbered();
@@ -1582,7 +1588,7 @@ namespace Hooks
 				bIsNotStrafing = bHasMovementInput;
 			}
 
-			bool bSpecific = bFreeCamTargetLocked ? bHasMovementInput && !bIsDodging : bIsSprintingRunningOrBlocking && bIsPreviousMoveInputForward && bIsNotStrafing;  // branch depending on the mode we're in
+			bool bSpecific = bFreeCamTargetLocked ? bHasMovementInput && !bIsDodging : (bIsSprintingRunningOrBlocking || policy.waive) && bIsPreviousMoveInputForward && bIsNotStrafing;
 
 			if (bIsSprinting &&
 				!bUnk1 &&
@@ -1598,6 +1604,9 @@ namespace Hooks
 
 			if (bIsSyncSprintState != bShouldBeSprinting) {
 				PlayerControls_CalledWhenSprintStateChanges(playerControls, 66 - bShouldBeSprinting, 2);  // ?
+			}
+			if (policy.context.evaluation) {
+				MovementExtension::After(policy, *a_this, *actor, bShouldBeSprinting, Actor_IsSyncSprintState(actor));
 			}
 		}
 	}
@@ -1750,11 +1759,14 @@ namespace Hooks
 
 	static RE::InputEvent* lastInputEvent = nullptr;
 
-	bool PlayerControlsHook::Handle(RE::PlayerControls* a_this, RE::InputEvent** a_event)
+	RE::BSEventNotifyControl PlayerControlsHook::Handle(RE::PlayerControls* a_this, RE::InputEvent* const* a_event, RE::BSTEventSource<RE::InputEvent*>* a_source)
 	{
 		DirectionalMovementHandler::ResetControls();
-		lastInputEvent = *a_event;
-		return _Handle(a_this, a_event);
+		lastInputEvent = a_event ? *a_event : nullptr;
+		MovementExtension::Begin(*a_this);
+		const auto result = _Handle(a_this, a_event, a_source);
+		MovementExtension::End(*a_this);
+		return result;
 	}
 
 	void ApplyCameraMovement()

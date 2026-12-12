@@ -342,7 +342,7 @@ namespace Hooks
 		}
 
 	private:
-		static bool Handle(RE::PlayerControls* a_this, RE::InputEvent** a_event);
+		static RE::BSEventNotifyControl Handle(RE::PlayerControls* a_this, RE::InputEvent* const* a_event, RE::BSTEventSource<RE::InputEvent*>* a_source);
 		//static bool CanProcessControls(RE::PlayerControls* a_this, RE::InputEvent** a_eventPtr);
 		static bool CheckIsInSyncAnim(void* a_a1, void* a_a2);
 		static bool Check2(RE::PlayerCharacter* a_this);
