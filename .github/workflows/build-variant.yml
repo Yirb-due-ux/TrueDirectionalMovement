@@ -98,7 +98,7 @@ jobs:
 
     - name: Configure CMake
       shell: pwsh
-      run: cmake --preset ${{inputs.CMAKE_CONFIG_PRESET}}
+      run: cmake --preset ${{inputs.CMAKE_CONFIG_PRESET}} -DTDM_LEAN_TESTS=ON
 
     - name: Run CMake with build config
       if: inputs.CMAKE_BUILD_PRESET != ''
@@ -109,6 +109,19 @@ jobs:
       if: inputs.CMAKE_BUILD_PRESET == ''
       shell: pwsh
       run: cmake --build ${{inputs.BINARY_DIR}} --config ${{inputs.CMAKE_CONFIG}}
+
+    - name: Test procedural leaning
+      run: ctest --test-dir ${{inputs.BINARY_DIR}} -C ${{inputs.CMAKE_CONFIG}} --output-on-failure --no-tests=error
+
+    - name: Stage the TDM overlay
+      run: cmake --install ${{inputs.BINARY_DIR}} --config ${{inputs.CMAKE_CONFIG}} --component main --prefix ${{inputs.BINARY_DIR}}/overlay
+
+    - name: Upload the installable overlay
+      uses: actions/upload-artifact@v4
+      with:
+        name: TrueDirectionalMovement-${{inputs.VARIANT}}-overlay
+        path: ${{inputs.BINARY_DIR}}/overlay/
+        if-no-files-found: error
 
     - id: export
       shell: pwsh
@@ -147,4 +160,3 @@ jobs:
         path: |
           ${{ steps.export.outputs.BINARY_PATH }}
           ${{ steps.export.outputs.PDB_PATH }}
-      

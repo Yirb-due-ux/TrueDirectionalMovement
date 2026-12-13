@@ -41,6 +41,8 @@ target_compile_features(
 		cxx_std_20
 )
 
+include(LeanHeaders)
+
 if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
 	target_compile_options(
 		"${PROJECT_NAME}"

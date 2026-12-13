@@ -1,0 +1,4 @@
+# Nemesis merges the references in #2517 line by line, including two tab-only rows.
+Nemesis_Engine/mod/tdmlen/** -text whitespace=cr-at-eol
+Nemesis_Engine/mod/tdmlen/0_master/#2517.txt -text whitespace=cr-at-eol,-blank-at-eol
+MCM/Config/TrueDirectionalMovement/settings.ini -text whitespace=cr-at-eol

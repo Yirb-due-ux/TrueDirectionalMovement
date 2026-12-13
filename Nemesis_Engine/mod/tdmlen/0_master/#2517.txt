@@ -1,0 +1,21 @@
+		<hkobject name="#2517" class="hkbModifierList" signature="0xa4180ca1">
+			<hkparam name="variableBindingSet">null</hkparam>
+			<hkparam name="userData">1</hkparam>
+			<hkparam name="name">RootModifierList</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="modifiers" numelements="6">
+<!-- MOD_CODE ~tdmlen~ OPEN -->
+				#tdmlen$31
+				#tdmlen$33
+				
+				
+<!-- ORIGINAL -->
+				#2516
+				#2514
+				#0208
+				#0206
+<!-- CLOSE -->
+				#2512
+				#2510
+			</hkparam>
+		</hkobject>

@@ -38,4 +38,17 @@ endif()
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
 add_subdirectory(src)
+
+option(TDM_LEAN_TESTS "Build the standalone lean filter tests" OFF)
+if(TDM_LEAN_TESTS)
+	enable_testing()
+	add_executable(LeanModelTests tests/LeanModelTests.cpp)
+	target_compile_features(LeanModelTests PRIVATE cxx_std_20)
+	target_include_directories(LeanModelTests PRIVATE src)
+	target_compile_options(LeanModelTests PRIVATE /utf-8)
+	add_test(NAME LeanModel COMMAND LeanModelTests)
+endif()
+
+install(DIRECTORY "Nemesis_Engine/mod/tdmlen" DESTINATION "Nemesis_Engine/mod" COMPONENT main)
+install(FILES "MCM/Config/TrueDirectionalMovement/settings.ini" DESTINATION "MCM/Config/TrueDirectionalMovement" COMPONENT main)
 include(cmake/packaging.cmake)

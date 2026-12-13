@@ -1,0 +1,7 @@
+		<hkobject name="#tdmlen$28" class="hkbBlenderGeneratorChild" signature="0xe2b384b0">
+			<hkparam name="variableBindingSet">null</hkparam>
+			<hkparam name="generator">#tdmlen$25</hkparam>
+			<hkparam name="boneWeights">#tdmlen$26</hkparam>
+			<hkparam name="weight">1</hkparam>
+			<hkparam name="worldFromModelWeight">0</hkparam>
+		</hkobject>

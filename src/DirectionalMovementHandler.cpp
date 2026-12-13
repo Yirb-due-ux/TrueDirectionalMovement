@@ -3,6 +3,7 @@
 #include "Hooks.h"
 #include "MovementExtension.h"
 #include "Offsets.h"
+#include "ProceduralLean.h"
 #include "Settings.h"
 
 #include <DbgHelp.h>
@@ -21,11 +22,6 @@ namespace GraphVarNames
 	static const RE::BSFixedString DF_UnlockRotation{ "DF_UnlockRotation"sv };
 	static const RE::BSFixedString DF_UnlockRotationFull{ "DF_UnlockRotationFull"sv };
 	static const RE::BSFixedString TDM_Dodge{ "TDM_Dodge"sv };
-	static const RE::BSFixedString TDM_VelocityX{ "TDM_VelocityX"sv };
-	static const RE::BSFixedString TDM_VelocityY{ "TDM_VelocityY"sv };
-	static const RE::BSFixedString TDM_Pitch{ "TDM_Pitch"sv };
-	static const RE::BSFixedString TDM_Roll{ "TDM_Roll"sv };
-	static const RE::BSFixedString TDM_SpineTurn{ "TDM_SpineTurn"sv };
 	static const RE::BSFixedString TDM_LockRotation{ "TDM_LockRotation"sv };
 	static const RE::BSFixedString TDM_TargetLock{ "TDM_TargetLock"sv };
 	static const RE::BSFixedString TDM_HorseAimTurn_Angle{ "TDM_HorseAimTurn_Angle"sv };
@@ -734,90 +730,10 @@ void DirectionalMovementHandler::UpdateProjectileTargetMap()
 	}
 }
 
-void DirectionalMovementHandler::UpdateLeaning(RE::Actor* a_actor, [[maybe_unused]] float a_deltaTime)
+void DirectionalMovementHandler::UpdateLeaning(RE::Actor* a_actor, float a_deltaTime)
 {
-	if (!Settings::bEnableLeaning) {
-		return;
-	}
-
-	if (!a_actor) {
-		return;
-	}
-
-	auto currentProcess = a_actor->GetActorRuntimeData().currentProcess;
-	if (!currentProcess || !currentProcess->InHighProcess()) {
-		return;
-	}
-
-	if (!Settings::bEnableLeaningNPC && !a_actor->IsPlayerRef()) {
-		return;
-	}
-
-	auto characterController = a_actor->GetCharController();
-	if (!characterController) {
-		return;
-	}
-
-	RE::NiPoint3 previousVelocity;
-	bool bFound = a_actor->GetGraphVariableFloat(GraphVarNames::TDM_VelocityX, previousVelocity.x);
-	if (!bFound) {
-		return;
-	}
-	a_actor->GetGraphVariableFloat(GraphVarNames::TDM_VelocityY, previousVelocity.y);
-
-	float desiredPitch = 0.f;
-	float desiredRoll = 0.f;
-
-	const float playerDeltaTime = GetPlayerDeltaTime();
-
-	if (a_actor->AsActorState()->actorState1.meleeAttackState == RE::ATTACK_STATE_ENUM::kNone) {
-		float quad[4];
-		_mm_store_ps(quad, characterController->forwardVec.quad);
-		RE::NiPoint3 worldVelocity{ -quad[0], -quad[1], 0.f };
-		RE::NiPoint3 upVector{ 0.f, 0.f, 1.f };
-
-		worldVelocity *= characterController->speedPct * Settings::fLeaningMult;
-
-		a_actor->SetGraphVariableFloat(GraphVarNames::TDM_VelocityX, worldVelocity.x);
-		a_actor->SetGraphVariableFloat(GraphVarNames::TDM_VelocityY, worldVelocity.y);
-
-		// calculate acceleration
-		RE::NiPoint3 worldAcceleration = RE::NiPoint3::Zero();
-
-		if (playerDeltaTime > 0.f) {
-			worldAcceleration = (worldVelocity - previousVelocity) / playerDeltaTime;
-		}
-
-		worldAcceleration *= worldAcceleration.Dot(worldVelocity) > 0 ? 1.f : 0.5f;
-		worldAcceleration = ClampSizeMax(worldAcceleration, Settings::fMaxLeaningStrength);  // clamp to sane values
-		auto acceleration = RotateAngleAxis(worldAcceleration, a_actor->data.angle.z, upVector);
-
-		// get desired lean
-		desiredPitch = acceleration.y;
-		desiredRoll = acceleration.x;
-
-		//#ifndef NDEBUG
-		//		if (g_trueHUD) {
-		//			RE::NiPoint3 rootPos = a_actor->GetPosition();
-		//			RE::NiPoint3 pos = rootPos + RE::NiPoint3{ 0.f, 0.f, 50.f };
-		//			g_trueHUD->DrawArrow(rootPos, rootPos + worldVelocity);
-		//			g_trueHUD->DrawArrow(pos, pos + worldAcceleration, 10.f, 0.f, 0xFFFF00FF);
-		//		}
-		//#endif
-	}
-
-	float pitch, roll;
-	a_actor->GetGraphVariableFloat(GraphVarNames::TDM_Pitch, pitch);
-	a_actor->GetGraphVariableFloat(GraphVarNames::TDM_Roll, roll);
-
-	// interpolate
-	roll = InterpTo(roll, desiredRoll, playerDeltaTime, Settings::fLeaningSpeed);
-	pitch = InterpTo(pitch, desiredPitch, playerDeltaTime, Settings::fLeaningSpeed);
-
-	// update angles
-	a_actor->SetGraphVariableFloat(GraphVarNames::TDM_Pitch, pitch);
-	a_actor->SetGraphVariableFloat(GraphVarNames::TDM_Roll, roll);
-	a_actor->SetGraphVariableFloat(GraphVarNames::TDM_SpineTurn, roll);
+	if (a_actor)
+		ProceduralLean::Update(*a_actor, a_deltaTime);
 }
 
 void DirectionalMovementHandler::UpdateCameraAutoRotation()

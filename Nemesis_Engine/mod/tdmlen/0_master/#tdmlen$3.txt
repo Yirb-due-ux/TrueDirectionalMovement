@@ -1,0 +1,10 @@
+		<hkobject name="#tdmlen$3" class="BSComputeAddBoneAnimModifier" signature="0xa67f8c46">
+			<hkparam name="variableBindingSet">#tdmlen$2</hkparam>
+			<hkparam name="userData">1</hkparam>
+			<hkparam name="name">TDMLean_ReadRoot</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="boneIndex">0</hkparam>
+			<hkparam name="translationLSOut">(0 0 0 0)</hkparam>
+			<hkparam name="rotationLSOut">(0 0 0 1)</hkparam>
+			<hkparam name="scaleLSOut">(1 1 1 0)</hkparam>
+		</hkobject>

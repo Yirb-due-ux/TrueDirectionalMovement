@@ -1,4 +1,5 @@
 #include "Settings.h"
+#include "ProceduralLean.h"
 #include <toml++/toml.h>
 
 #include "DirectionalMovementHandler.h"
@@ -18,7 +19,7 @@ void Settings::Initialize()
 		glob_trueHUD = dataHandler->LookupForm<RE::TESGlobal>(0x810, "TrueDirectionalMovement.esp");
 		glob_nemesisHeadtracking = dataHandler->LookupForm<RE::TESGlobal>(0x811, "TrueDirectionalMovement.esp");
 		glob_nemesisMountedArchery = dataHandler->LookupForm<RE::TESGlobal>(0x812, "TrueDirectionalMovement.esp");
-		glob_nemesisLeaning	= dataHandler->LookupForm<RE::TESGlobal>(0x813, "TrueDirectionalMovement.esp");
+		glob_nemesisLeaning = dataHandler->LookupForm<RE::TESGlobal>(0x813, "TrueDirectionalMovement.esp");
 	}
 
 	logger::info("...success");
@@ -54,18 +55,16 @@ void Settings::ReadSettings()
 						}
 
 						targetPoints.insert_or_assign(bodyPartData, bones);
-					}	
-				}							
+					}
+				}
 			}
-		}
-		catch ([[maybe_unused]] const toml::parse_error& e) {
+		} catch ([[maybe_unused]] const toml::parse_error& e) {
 			util::report_and_fail("Failed to load settings. This might be an indication of your game being unstable, try installing SSE Engine Fixes."sv);
 		} catch (const std::exception& e) {
 			util::report_and_fail(e.what());
 		} catch (...) {
 			util::report_and_fail("unknown failure"sv);
 		}
-		
 	};
 
 	logger::info("Reading .toml files...");
@@ -73,7 +72,7 @@ void Settings::ReadSettings()
 	auto baseToml = std::filesystem::path(basecfg);
 	readToml(baseToml);
 	if (std::filesystem::is_directory(path)) {
-		for (const auto& file : std::filesystem::directory_iterator(path)) { // read all toml files in Data/SKSE/Plugins/TrueDirectionalMovement folder
+		for (const auto& file : std::filesystem::directory_iterator(path)) {  // read all toml files in Data/SKSE/Plugins/TrueDirectionalMovement folder
 			if (std::filesystem::is_regular_file(file) && file.path().extension() == ext) {
 				auto filePath = file.path();
 				if (filePath != basecfg) {
@@ -198,6 +197,7 @@ void Settings::ReadSettings()
 
 	readMCM(defaultSettingsPath);  // read the default ini first
 	readMCM(mcmPath);
+	ProceduralLean::Load();
 
 	logger::info("...success");
 
@@ -217,12 +217,11 @@ void Settings::UpdateGlobals()
 
 	if ((glob_nemesisHeadtracking && glob_nemesisHeadtracking->value == 0) ||
 		(glob_nemesisMountedArchery && glob_nemesisMountedArchery->value == 0) ||
-		(glob_nemesisLeaning && glob_nemesisLeaning->value == 0))
-	{
+		(glob_nemesisLeaning && glob_nemesisLeaning->value == 0)) {
 		auto playerCharacter = RE::PlayerCharacter::GetSingleton();
 		RE::BSTSmartPointer<RE::BSAnimationGraphManager> animationGraphManagerPtr;
 		playerCharacter->GetAnimationGraphManager(animationGraphManagerPtr);
-		if (animationGraphManagerPtr) {
+		if (animationGraphManagerPtr && !animationGraphManagerPtr->graphs.empty()) {
 			RE::BShkbAnimationGraph* animationGraph = animationGraphManagerPtr->graphs[0].get();
 			if (animationGraph) {
 				if (glob_nemesisHeadtracking && glob_nemesisHeadtracking->value == 0) {
@@ -237,7 +236,8 @@ void Settings::UpdateGlobals()
 
 				if (glob_nemesisLeaning && glob_nemesisLeaning->value == 0) {
 					float dummy;
-					glob_nemesisLeaning->value = animationGraph->GetGraphVariableFloat("TDM_VelocityX", dummy);
+					glob_nemesisLeaning->value = animationGraph->GetGraphVariableFloat("TDM_Roll", dummy) &&
+					                             animationGraph->GetGraphVariableFloat("TDM_Pitch", dummy);
 				}
 			}
 		}
@@ -248,8 +248,7 @@ void Settings::ReadBoolSetting(CSimpleIniA& a_ini, const char* a_sectionName, co
 {
 	const char* bFound = nullptr;
 	bFound = a_ini.GetValue(a_sectionName, a_settingName);
-	if (bFound)
-	{
+	if (bFound) {
 		a_setting = a_ini.GetBoolValue(a_sectionName, a_settingName);
 	}
 }

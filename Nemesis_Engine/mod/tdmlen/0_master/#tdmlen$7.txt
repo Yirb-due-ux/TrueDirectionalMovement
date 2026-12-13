@@ -1,0 +1,14 @@
+		<hkobject name="#tdmlen$7" class="hkbTransformVectorModifier" signature="0xf93e0e24">
+			<hkparam name="variableBindingSet">#tdmlen$6</hkparam>
+			<hkparam name="userData">1</hkparam>
+			<hkparam name="name">TDMLean_PitchAxis</hkparam>
+			<hkparam name="enable">true</hkparam>
+			<hkparam name="rotation">(0 0 0 1)</hkparam>
+			<hkparam name="translation">(0 0 0 0)</hkparam>
+			<hkparam name="vectorIn">(-1 0 0 0)</hkparam>
+			<hkparam name="vectorOut">(-1 0 0 0)</hkparam>
+			<hkparam name="rotateOnly">true</hkparam>
+			<hkparam name="inverse">true</hkparam>
+			<hkparam name="computeOnActivate">false</hkparam>
+			<hkparam name="computeOnModify">true</hkparam>
+		</hkobject>

@@ -5,6 +5,7 @@
 #include "ModAPI.h"
 #include "MovementExtension.h"
 #include "Papyrus.h"
+#include "ProceduralLean.h"
 #include "Raycast.h"
 #include "Settings.h"
 
@@ -26,13 +27,16 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 		break;
 	case SKSE::MessagingInterface::kPostPostLoad:
 		APIs::RequestAPIs();
+		ProceduralLean::Connect();
 		break;
 	case SKSE::MessagingInterface::kPreLoadGame:
+		ProceduralLean::Reset();
 		MovementExtension::Reset(false);
 		DirectionalMovementHandler::GetSingleton()->OnPreLoadGame();
 		break;
 	case SKSE::MessagingInterface::kPostLoadGame:
 	case SKSE::MessagingInterface::kNewGame:
+		ProceduralLean::Reset();
 		MovementExtension::Reset(true);
 		APIs::RequestAPIs();
 		Settings::OnPostLoadGame();
